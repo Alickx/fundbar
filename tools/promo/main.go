@@ -59,6 +59,7 @@ func run() error {
 	data := flag.String("data", filepath.Join(home, "Library", "Application Support", "FundBar"), "directory containing the app's cache folder (read only)")
 	out := flag.String("out", "docs/promo", "output directory")
 	codes := flag.String("codes", "011555,007760,008270,028678", "one to four cached fund codes; the last is selected")
+	fixture := flag.String("fixture", "", "write the prepared demo data directory here and exit, for tools/shot")
 	flag.Parse()
 
 	// Construct independent sample holdings. Never load or change funds.json
@@ -71,6 +72,13 @@ func run() error {
 	snapshots, err := prepare(*data, tmp, strings.Split(*codes, ","))
 	if err != nil {
 		return err
+	}
+	if *fixture != "" {
+		if err := copyTree(tmp, *fixture); err != nil {
+			return err
+		}
+		fmt.Println(*fixture)
+		return nil
 	}
 	iconBytes, err := os.ReadFile("resources/icon.png")
 	if err != nil {
@@ -202,6 +210,34 @@ func prepare(src, dst string, codes []string) ([]snapshotInfo, error) {
 		snapshots = append(snapshots, snapshotInfo{Code: code, At: snap.At, SHA256: hash(body)})
 	}
 	return snapshots, data.Save(filepath.Join(dst, "funds.json"))
+}
+
+// copyTree writes the prepared demo data to dst so other tools can render it.
+func copyTree(src, dst string) error {
+	if err := os.MkdirAll(dst, 0o755); err != nil {
+		return err
+	}
+	return filepath.WalkDir(src, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			return nil
+		}
+		rel, err := filepath.Rel(src, path)
+		if err != nil {
+			return err
+		}
+		body, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dst, rel)
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return err
+		}
+		return os.WriteFile(target, body, 0o600)
+	})
 }
 
 func render(view func(*ui.Context), w, h int, dark, vibrant bool) *image.RGBA {

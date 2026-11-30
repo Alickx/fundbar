@@ -3,123 +3,374 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FundBar — 基金动态，抬眼可见</title>
-  <meta name="description" content="FundBar 是开源的 macOS 菜单栏基金工具。抬眼看持仓收益和盘中估值，点开看历史净值、交易记录和行业配置。无需注册，支持 Apple Silicon 与 Intel Mac。">
-  <meta name="theme-color" content="#0e1320">
+  <title>FundBar — 把基金，放进菜单栏</title>
+  <meta name="description" content="开源的 macOS 菜单栏基金工具。盘中估值、净值走势、持仓收益与组合透视，都在一个原生窗口里。无需注册，数据留在本机。">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080a0f">
   <link rel="canonical" href="https://fundbar.alickx.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FundBar">
-  <meta property="og:title" content="FundBar — 基金动态，抬眼可见">
-  <meta property="og:description" content="开源的 macOS 菜单栏基金工具。从盘中速览到持仓分析，不用打开浏览器。">
+  <meta property="og:title" content="FundBar — 把基金，放进菜单栏">
+  <meta property="og:description" content="开源的 macOS 菜单栏基金工具。盘中估值、净值走势、持仓收益与组合透视，都在一个原生窗口里。无需注册，数据留在本机。">
   <meta property="og:url" content="https://fundbar.alickx.dev/">
-  <meta property="og:image" content="https://fundbar.alickx.dev/assets/social.webp">
-  <meta property="og:image:alt" content="FundBar 的基金详情窗口和菜单栏小窗，使用示例持仓。">
+  <meta property="og:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="FundBar 主窗口与菜单栏小窗，示例持仓。">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <meta name="twitter:image:alt" content="FundBar 主窗口与菜单栏小窗，示例持仓。">
   <link rel="icon" href="assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="stylesheet" href="styles.css?v=1">
+  <script src="site.js?v=1" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳到正文</a>
+
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#top"><img src="assets/icon.png" width="34" height="34" alt="">FundBar</a>
-      <nav aria-label="主导航">
-        <a href="#features">功能</a>
-        <a href="#data">数据说明</a>
-        <a class="button button-small" href="#download">下载 <span aria-hidden="true">↓</span></a>
+      <div class="header-left">
+        <a class="brand" href="#top"><img src="assets/icon.png" width="28" height="28" alt="">FundBar</a>
+        <span class="brand-tag">macOS</span>
+      </div>
+      <nav class="nav" aria-label="主导航">
+        <a href="#features">速览</a>
+        <a href="#fund">一只基金</a>
+        <a href="#portfolio">组合</a>
+        <a href="#data">数据</a>
+        <a href="#faq">问答</a>
       </nav>
+      <div class="header-right">
+        <span class="status">DATA LOCAL</span>
+        <a class="button button-primary button-small" href="#download">下载</a>
+        <details class="nav-menu">
+          <summary>菜单</summary>
+          <nav aria-label="移动导航">
+            <a href="#features">速览</a>
+            <a href="#fund">一只基金</a>
+            <a href="#portfolio">组合</a>
+            <a href="#data">数据</a>
+            <a href="#faq">问答</a>
+            <a href="#download">下载</a>
+          </nav>
+        </details>
+      </div>
     </div>
+    <span class="progress" aria-hidden="true"></span>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="wrap hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow signal">开源 macOS 菜单栏应用</p>
-        <h1 id="hero-title">基金动态，<br><em>抬眼可见。</em></h1>
-        <p class="lede">在菜单栏看今天赚亏多少，点开再看历史净值、交易记录和基金投向。不用注册，也不用配置 API Key。</p>
+        <p class="tagline">macOS / MENU BAR / MIT</p>
+        <h1 id="hero-title">把基金，<br>放进菜单栏。<span class="caret" aria-hidden="true"></span></h1>
+        <p class="brandline">// 基金动态，抬眼可见。</p>
+        <p class="lede">盘中估值、净值走势、持仓收益和交易记录，都在一个原生 Mac 应用里。不用开浏览器，也不用登录账号。</p>
         <div class="actions">
-          <a class="button button-primary" href="#download">下载 FundBar <span aria-hidden="true">↓</span></a>
+          <a class="button button-primary" href="#download">下载 macOS 版 <span aria-hidden="true">↓</span></a>
           <a class="button" href="https://github.com/Alickx/fundbar">查看源码 <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="fine-print">Apple Silicon 与 Intel Mac · 一个通用安装包</p>
+        <p class="fine">Apple Silicon / Intel · 通用安装包 · 免费开源</p>
       </div>
 
-      <figure class="showcase">
-        <div class="showcase-images">
-          <img class="main-shot" src="assets/main.webp" width="1728" height="1344" fetchpriority="high" alt="FundBar 主窗口：左侧是持有和关注分组，右侧是持仓收益、净值走势图和行业配置。">
-          <img class="panel-shot" src="assets/panel.webp" width="640" height="678" alt="菜单栏小窗：汇总当日收益，并逐只列出基金的涨跌。">
+      <figure class="hero-plate">
+        <div class="menubar" aria-hidden="true">
+          <span class="menubar-left"><img src="assets/icon.png" width="16" height="16" alt="">FundBar</span>
+          <span class="menubar-center"><span class="up">+18.77</span><span class="menubar-muted">+0.30%</span></span>
+          <span class="menubar-right"><span>示例</span><span>12:00</span></span>
         </div>
-        <figcaption><span>主窗口 + 菜单栏小窗</span><span>示例持仓与缓存行情</span></figcaption>
+        <div class="hero-figure">
+          <img class="shot-main" src="assets/main-dark.webp" width="2160" height="1680" fetchpriority="high" decoding="async" alt="FundBar 主窗口，示例持仓；左侧是持有与关注分组，右侧是当日收益、净值走势、行业配置与重仓股。">
+          <img class="handheld" src="assets/panel-dark.webp" width="640" height="678" loading="lazy" decoding="async" alt="FundBar 深色菜单栏小窗，示例收益与四只基金的涨跌。">
+        </div>
+        <figcaption class="hero-caption">
+          <span>FIG.01 — 主窗口与菜单栏小窗</span>
+          <span>示例持仓 · 红涨绿跌 · 盘中估值按季报推算</span>
+        </figcaption>
       </figure>
     </section>
 
-    <section class="wrap section" id="features" aria-labelledby="features-title">
-      <div class="section-heading">
-        <p class="eyebrow">01 / 功能</p>
-        <h2 id="features-title">先看涨跌，再看背后。</h2>
-      </div>
-      <div class="features">
-        <article>
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
-          <h3>菜单栏速览</h3>
-          <p>显示持仓收益或自选平均涨跌。展开小窗即可切换分组，盘中估值在正式净值公布后自动切换。</p>
-        </article>
-        <article>
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 4 2 5-6"/></svg>
-          <h3>持仓与净值</h3>
-          <p>记录买入、卖出和分红，并在走势上回看买入点。用回撤、波动和多只基金对比补全涨跌之外的信息。</p>
-        </article>
-        <article>
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
-          <h3>组合透视</h3>
-          <p>切换最近四季的重仓股披露，或把持有的基金放在一起，查看行业配置、股票敞口与基金间的重合。</p>
-        </article>
+    <section class="tape" aria-label="关键数字">
+      <div class="wrap tape-grid">
+        <div class="tape-cell"><p class="tape-number">20%</p><p class="tape-label">重仓股覆盖率下限</p></div>
+        <div class="tape-cell"><p class="tape-number">≈1 min</p><p class="tape-label">交易时段行情刷新</p></div>
+        <div class="tape-cell"><p class="tape-number">4 Q</p><p class="tape-label">可回看的季报</p></div>
+        <div class="tape-cell"><p class="tape-number">3</p><p class="tape-label">走势图最多对比</p></div>
+        <div class="tape-cell"><p class="tape-number">0</p><p class="tape-label">账号与上传</p></div>
       </div>
     </section>
 
-    <section class="wrap section data" id="data" aria-labelledby="data-title">
-      <div class="section-heading">
-        <p class="eyebrow">02 / 数据</p>
-        <h2 id="data-title">估值是参考，<br>净值以公布为准。</h2>
+    <section class="chapter wrap" id="features" aria-labelledby="features-title">
+      <div class="chapter-head" data-reveal>
+        <p class="index">01</p>
+        <h2 id="features-title">一眼，先看今天。</h2>
+        <p class="chapter-note">菜单栏只放一个数字：持仓当日收益，或自选平均涨跌。点开是小窗，分组、指数和每只基金的涨跌都在。</p>
       </div>
-      <div class="data-copy">
-        <p>盘中估值根据最近可获得的季报重仓股与行情推算。默认在用于估算的持仓覆盖不足 20% 时，只显示已公布的净值。</p>
-        <p>FundBar 联网获取公开行情；自选、持仓与交易记录存在本机，可在设置中导出备份。本项目不构成投资建议。</p>
-        <a class="text-link" href="https://github.com/Alickx/fundbar/blob/main/docs/DATA.md">查看数据与估值说明 <span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
-
-    <section class="wrap section" id="download" aria-labelledby="download-title">
-      <div class="download">
-        <div class="section-heading">
-          <p class="eyebrow">03 / 下载</p>
-          <h2 id="download-title">把 FundBar 放进菜单栏。</h2>
-          <p>macOS 通用版 · Apple Silicon 与 Intel · MIT 开源</p>
+      <div class="split">
+        <div class="specs" data-reveal>
+          <div class="spec-row">
+            <span class="spec-index">01</span>
+            <div><h3>菜单栏读数</h3><p>持仓收益、自选平均涨跌，或者只留一个图标。</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">02</span>
+            <div><h3>小窗分组</h3><p>持有和关注分开；指数行可以隐藏。</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">03</span>
+            <div><h3>全局快捷键</h3><p>在设置里开启后，<code>⌃⌥F</code> 可在任何应用中打开或收起小窗。</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">04</span>
+            <div><h3>盘中估值</h3><p>交易时段约每分钟更新；基金公司公布净值后自动切换。</p></div>
+          </div>
         </div>
-        <a class="button button-primary" href="https://github.com/Alickx/fundbar/releases/latest">下载 macOS 版 <span aria-hidden="true">↗</span></a>
+        <figure class="figure panel-figure" data-reveal>
+          <button class="zoom" type="button" data-zoom aria-label="放大查看菜单栏小窗截图">
+            <span class="shot-wrap"><img src="assets/panel-dark.webp" width="640" height="678" loading="lazy" decoding="async" alt="FundBar 深色菜单栏小窗，示例收益与四只基金的涨跌。"></span>
+          </button>
+          <figcaption class="figure-caption"><span>FIG.02 — 菜单栏小窗</span><span>深色外观，示例数据</span></figcaption>
+        </figure>
       </div>
-      <details class="install">
-        <summary>如何安装？首次打开被拦截怎么办？</summary>
-        <ol>
-          <li>在 GitHub Release 的 Assets 中下载 <code>.dmg</code> 文件。</li>
-          <li>打开安装包，把 FundBar.app 拖入「应用程序」。启动后在菜单栏找到 FundBar。</li>
-        </ol>
-        <p>默认构建未经过 Apple 公证。仅在确认安装包来自上述 GitHub 仓库、且首次手动安装被拦截时，在终端运行以下命令，再重新打开：</p>
-        <pre><code>xattr -dr com.apple.quarantine /Applications/FundBar.app</code></pre>
-      </details>
+    </section>
+
+    <section class="chapter wrap" id="fund" aria-labelledby="fund-title">
+      <div class="chapter-head" data-reveal>
+        <p class="index">02</p>
+        <h2 id="fund-title">点开，是一只基金的全部。</h2>
+        <p class="chapter-note">走势、持仓、行业、重仓股和每一笔交易，都在同一个窗口里。</p>
+      </div>
+      <div class="split">
+        <div class="specs" data-reveal>
+          <div class="spec-row">
+            <span class="spec-index">01</span>
+            <div><h3>净值走势</h3><p>近 1 月到成立以来；最大回撤、年化波动和年化收益；最多叠加三只基金对比。</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">02</span>
+            <div><h3>买入标记</h3><p>记下的买入会标在走势图上；同一净值日的多笔合并显示。</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">03</span>
+            <div><h3>净值修复</h3><p>回撤与修复分段着色，给出修复进度、距区间高点和修复天数。</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">04</span>
+            <div><h3>交易记录</h3><p>买入、卖出、现金分红、红利再投；自动计算份额、成本和已实现收益。</p></div>
+          </div>
+          <p class="specs-note">近 3 年更换过基金经理的基金，可以从现任经理上任日看起。</p>
+        </div>
+
+        <figure class="figure" data-reveal>
+          <button class="zoom" type="button" data-zoom aria-label="放大查看基金详情截图">
+            <img src="assets/fund-dark.webp" width="2160" height="1680" loading="lazy" decoding="async" alt="FundBar 深色基金详情窗口：成立以来的净值走势、风险指标、行业配置与重仓股，示例持仓。">
+          </button>
+          <figcaption class="figure-caption"><span>FIG.03 — 基金详情</span><span>深色外观，示例持仓</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter wrap" id="portfolio" aria-labelledby="portfolio-title">
+      <div class="chapter-head" data-reveal>
+        <p class="index">03</p>
+        <h2 id="portfolio-title">把几只基金，合起来看。</h2>
+        <p class="chapter-note">组合透视按季报重仓股穿透到行业和个股，按持有市值加权；告诉你钱押在哪里，以及基金之间重合了什么。</p>
+      </div>
+      <figure class="figure" data-reveal>
+        <button class="zoom" type="button" data-zoom aria-label="放大查看组合透视截图">
+          <img src="assets/portfolio-dark.webp" width="2160" height="1920" loading="lazy" decoding="async" alt="组合透视：资产分布、行业分布与重仓股穿透，示例数据。">
+        </button>
+        <figcaption class="figure-caption"><span>FIG.04 — 组合透视</span><span>示例持仓</span></figcaption>
+      </figure>
+      <div class="mini-specs" data-reveal>
+        <div class="mini-spec"><h3>资产分布</h3><p>股票、债券与现金的占比。</p></div>
+        <div class="mini-spec"><h3>行业分布</h3><p>按持有市值加权，不是简单平均。</p></div>
+        <div class="mini-spec"><h3>重仓股穿透</h3><p>同一只股票在哪些基金里出现，合计占组合多少。</p></div>
+        <div class="mini-spec"><h3>重合提示</h3><p>基金之间重仓了哪些相同的股票。</p></div>
+      </div>
+      <div class="pair">
+        <figure class="figure" data-reveal>
+          <button class="zoom" type="button" data-zoom aria-label="放大查看净值修复截图">
+            <img src="assets/recovery-dark.webp" width="2160" height="1680" loading="lazy" decoding="async" alt="净值修复视图：回撤与修复分段着色，标出修复进度与天数。">
+          </button>
+          <figcaption class="figure-caption"><span>FIG.05 — 净值修复</span><span>回撤、修复与天数</span></figcaption>
+        </figure>
+        <figure class="figure" data-reveal>
+          <button class="zoom" type="button" data-zoom aria-label="放大查看基金对比截图">
+            <img src="assets/compare-dark.webp" width="2160" height="1680" loading="lazy" decoding="async" alt="三只基金的净值对比曲线，示例数据。">
+          </button>
+          <figcaption class="figure-caption"><span>FIG.06 — 基金对比</span><span>最多三只，同一区间</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter aside wrap" id="data" aria-labelledby="data-title">
+      <div class="chapter-head" data-reveal>
+        <p class="index">04</p>
+        <h2 id="data-title">估值有边界，页面写清楚。</h2>
+        <p class="chapter-note">盘中估值不是净值。算法、覆盖率和刷新节奏都写在应用里，也写在这里。</p>
+      </div>
+      <div class="aside-body" data-reveal>
+        <dl class="spec-table">
+          <div><dt>估值</dt><dd>最新季报前十大重仓股 × 最新行情，再按股票仓位折算。</dd></div>
+          <div><dt>覆盖率</dt><dd>用于估算的重仓股占基金净值不足 20% 时，默认只显示已公布净值。</dd></div>
+          <div><dt>刷新</dt><dd>交易时段约 1 分钟；其余时间约 15 分钟；周末与休市日不按交易时段刷新。</dd></div>
+          <div><dt>净值</dt><dd>基金公司公布后切换；盘中估值与当晚净值的偏差会记下来。</dd></div>
+          <div><dt>收益</dt><dd>分红按前复权；分红、拆分当日按公布涨跌幅计算。</dd></div>
+          <div><dt>数据</dt><dd>天天基金 / 东方财富（资料与净值），腾讯财经（股票行情）。</dd></div>
+          <div><dt>存储</dt><dd>自选、持仓与交易记录保存在本机，可导出备份或 CSV。</dd></div>
+        </dl>
+        <p class="aside-note">盘中估值仅供参考，实际净值以基金公司公布为准。本项目不构成投资建议。</p>
+        <p class="aside-link"><a class="text-link" href="https://github.com/Alickx/fundbar/blob/main/docs/DATA.md">完整数据与估值说明 <span aria-hidden="true">↗</span></a></p>
+      </div>
+    </section>
+
+    <section class="chapter aside boundary wrap" id="boundary" aria-labelledby="boundary-title">
+      <div>
+        <div class="chapter-head" data-reveal>
+          <p class="index">05</p>
+          <h2 id="boundary-title">它不做什么。</h2>
+          <p class="chapter-note">没有账号，没有云同步，没有社区，也没有信息流。</p>
+        </div>
+        <ul class="boundary-list" data-reveal>
+          <li>不需要注册，不上传持仓。</li>
+          <li>不做交易，不连接券商。</li>
+          <li>不预测涨跌，只把公开数据算清楚。</li>
+          <li>不塞广告，也没有付费墙。</li>
+        </ul>
+      </div>
+      <div class="native" data-reveal>
+        <h3>为什么是原生</h3>
+        <p>Go 与 MyGo 构建，菜单栏常驻；通用二进制，Apple Silicon 与 Intel 共用一个安装包。更新从 GitHub 下载，校验签名后安装。</p>
+        <p class="native-links">
+          <a class="text-link" href="https://github.com/Alickx/fundbar">源码与构建说明 <span aria-hidden="true">↗</span></a>
+          <span class="chip">GO + MYGO</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="chapter aside wrap" id="faq" aria-labelledby="faq-title">
+      <div class="chapter-head" data-reveal>
+        <p class="index">06</p>
+        <h2 id="faq-title">你可能想问。</h2>
+        <p class="chapter-note">关于数据、安装和隐私的常见问题。</p>
+      </div>
+      <div class="aside-body" data-reveal>
+        <div class="faq">
+          <details>
+            <summary>盘中估值为什么和晚上公布的净值不一样？</summary>
+            <p>估值只覆盖最近季报的前十大重仓股，再按股票仓位折算。季报之后的调仓、债券和现金部分、汇率变化，都会让估值与净值产生偏差。</p>
+          </details>
+          <details>
+            <summary>会上传我的持仓吗？</summary>
+            <p>不会。自选、持仓和交易记录保存在 <code>~/Library/Application Support/FundBar/</code>；只有行情请求会访问公开接口。</p>
+          </details>
+          <details>
+            <summary>需要付费或登录吗？</summary>
+            <p>不需要。项目以 MIT 协议开源，下载即用。</p>
+          </details>
+          <details>
+            <summary>支持 Windows 或 iPhone 吗？</summary>
+            <p>目前只有 macOS 版，同一个安装包支持 Apple Silicon 与 Intel Mac。</p>
+          </details>
+          <details>
+            <summary>怎么更新？</summary>
+            <p>应用内会检查新版本，下载完成后重启即可；也可以从 GitHub Releases 手动下载。</p>
+          </details>
+          <details>
+            <summary>首次打开被 macOS 拦截怎么办？</summary>
+            <p>默认构建使用 ad-hoc 签名，尚未公证。确认安装包来自本仓库后，执行下面下载区的命令，再重新打开。</p>
+          </details>
+        </div>
+        <p class="aside-link"><a class="text-link" href="https://github.com/Alickx/fundbar/issues">还有问题，去 GitHub Issues <span aria-hidden="true">↗</span></a></p>
+      </div>
+    </section>
+
+    <section class="download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="download-inner">
+          <div class="download-lead" data-reveal>
+            <p class="index">07 / DOWNLOAD</p>
+            <h2 id="download-title">下载 FundBar。</h2>
+            <p class="download-note">一个通用安装包，Apple Silicon 与 Intel Mac 都能用。</p>
+            <div class="actions">
+              <a class="button button-primary button-large" href="https://github.com/Alickx/fundbar/releases/latest">下载 macOS 版 <span aria-hidden="true">↓</span></a>
+              <a class="button" href="https://github.com/Alickx/fundbar">查看源码 <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="download-side" data-reveal>
+            <ol class="steps">
+              <li><span class="step-index">01</span><span>下载 .dmg</span></li>
+              <li><span class="step-index">02</span><span>拖进「应用程序」</span></li>
+              <li><span class="step-index">03</span><span>在菜单栏找到 FundBar</span></li>
+            </ol>
+            <details class="quarantine">
+              <summary>首次打开被 macOS 拦截？</summary>
+              <p>默认构建使用 ad-hoc 签名，尚未经过 Apple 公证。确认安装包来自本仓库后，在终端执行：</p>
+              <div class="command">
+                <code>xattr -dr com.apple.quarantine /Applications/FundBar.app</code>
+                <button class="copy" type="button" data-copy="xattr -dr com.apple.quarantine /Applications/FundBar.app">复制</button>
+                <span class="sr-only" role="status" aria-live="polite"></span>
+              </div>
+              <p>这一操作只需在首次手动安装时执行；应用内更新不会附带隔离标记。</p>
+            </details>
+          </div>
+        </div>
+        <div class="download-base">
+          <p><a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Alickx/fundbar">源码在 GitHub</a> · 更新从 GitHub 下载</p>
+          <p>示例截图使用缓存行情与示例持仓；盘中估值不等于实际净值。</p>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <a class="brand" href="#top"><img src="assets/icon.png" width="28" height="28" alt="">FundBar</a>
-      <nav aria-label="页脚链接">
-        <a href="https://github.com/Alickx/fundbar">GitHub</a>
-        <a href="https://github.com/Alickx/fundbar/releases">所有版本</a>
-        <a href="https://github.com/Alickx/fundbar/blob/main/CHANGELOG.md">更新日志</a>
-        <a href="https://github.com/Alickx/fundbar/issues">反馈问题</a>
-      </nav>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="#top">FundBar</a>
+          <p>开源 · MIT</p>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">产品</p>
+          <ul>
+            <li><a href="#features">速览</a></li>
+            <li><a href="#fund">一只基金</a></li>
+            <li><a href="#portfolio">组合透视</a></li>
+            <li><a href="#data">数据说明</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">项目</p>
+          <ul>
+            <li><a href="https://github.com/Alickx/fundbar">GitHub</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/releases">Releases</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/CHANGELOG.md">更新日志</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">Issues</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">关于</p>
+          <ul>
+            <li><a href="https://opensource.org/license/mit">MIT License</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/docs/DEVELOPMENT.md">开发指南</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">反馈问题</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-base">
+        <p>© 2026 FundBar contributors · Built with Go &amp; MyGo</p>
+        <p><a href="#top">回到顶部 ↑</a></p>
+      </div>
     </div>
   </footer>
+
+  <dialog id="lightbox" class="lightbox" aria-labelledby="lightbox-caption">
+    <button class="lightbox-close" type="button" aria-label="关闭">关闭</button>
+    <img src="assets/icon.png" alt="" width="128" height="128" decoding="async">
+    <p id="lightbox-caption"></p>
+  </dialog>
 </body>
 </html>

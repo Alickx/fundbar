@@ -153,20 +153,26 @@ mygo.json            应用元数据与打包配置
 
 ## 官网
 
-[fundbar.alickx.dev](https://fundbar.alickx.dev/) 由 Cloudflare Workers 静态资源托管，源文件在 [`site/`](../site/)，无需构建。域名和静态目录配置见 [`wrangler.jsonc`](../wrangler.jsonc)。本地预览：
+[fundbar.alickx.dev](https://fundbar.alickx.dev/) 由 Cloudflare Workers 静态资源托管，源文件在 [`site/`](../site/)，无需构建。域名与静态目录配置见 [`wrangler.jsonc`](../wrangler.jsonc)。
+
+本地预览：
 
 ```sh
 python3 -m http.server 8000 --directory site
 ```
 
-打开 <http://localhost:8000>。生产部署需有 Cloudflare `fundbar` Worker 的写入权限；在仓库根目录运行：
+打开 <http://localhost:8000>。重新生成官网截图（需要本机缓存过 `011555`、`007760`、`008270`、`028678`；脚本使用示例持仓，不读取用户的 `funds.json`）：
+
+```sh
+./scripts/site-assets.sh
+```
+
+截图工具依赖 `cwebp`、`ffmpeg` 与 `sips`；生成的文件在 `site/assets/`，维护时连同图片一起提交。生产部署需要 Cloudflare `fundbar` Worker 的写入权限：
 
 ```sh
 npx --yes wrangler@4.169.1 login
 npx --yes wrangler@4.169.1 deploy
 ```
-
-官网下载链接指向 GitHub 的最新正式 Release，不需要在发版时手动修改网页。
 
 ## 签名与发布
 

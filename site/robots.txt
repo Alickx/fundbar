@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fundbar.alickx.dev/sitemap.xml

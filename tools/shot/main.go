@@ -79,6 +79,7 @@ func main() {
 			}
 			tester := ui.NewTesterWith(a.PreviewSettings, 480, 760,
 				ui.TesterOptions{Dark: dark})
+			setScale(tester)
 			tester.Frame()
 			// FUNDBAR_SCROLL brings a section below the fold into the shot, as
 			// a wheel would: the 数据 section needs it at the window's height.
@@ -201,6 +202,7 @@ func main() {
 	}
 
 	tester := ui.NewTesterWith(a.View, width, height, ui.TesterOptions{Dark: dark})
+	setScale(tester)
 	tester.Frame()
 	img := tester.Image()
 	f, err := os.Create(out)
@@ -211,6 +213,19 @@ func main() {
 	if err := png.Encode(f, img); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// setScale renders the shot at FUNDBAR_SCALE pixels per DIP, for site artwork.
+func setScale(t *ui.Tester) {
+	v := os.Getenv("FUNDBAR_SCALE")
+	if v == "" {
+		return
+	}
+	var scale float32
+	if _, err := fmt.Sscan(v, &scale); err != nil || scale <= 0 {
+		log.Fatalf("FUNDBAR_SCALE: %q is not a positive number", v)
+	}
+	t.SetScale(scale)
 }
 
 // trim takes the margin below a preview away, keeping pad rows of it.
