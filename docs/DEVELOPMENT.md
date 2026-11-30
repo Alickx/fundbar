@@ -9,8 +9,8 @@ FundBar 使用 Go 与 [MyGo](https://github.com/egoist/mygo) 构建 macOS 原生
 需要 macOS 和 Go 1.27.3 或更新版本。MyGo CLI 已通过 Go tool 依赖声明，无需单独全局安装。
 
 ```sh
-git clone https://github.com/Alickx/mygo-fundbar.git
-cd mygo-fundbar
+git clone https://github.com/Alickx/fundbar.git
+cd fundbar
 go run .
 ```
 
@@ -151,6 +151,23 @@ mygo.json            应用元数据与打包配置
 
 「导入备份…」会先校验应用名、版本、自选数据与每一笔交易记录，任何一项不合格都会说明原因并保持原样；确认导入后，当前数据会先写进 `backups/导入前 <时间>.json`，再替换自选与交易记录，最后重新载入界面。持仓表可用「导出 CSV…」导出为带 BOM 的 UTF-8 表格，Excel 能直接打开。
 
+## 官网
+
+[fundbar.alickx.dev](https://fundbar.alickx.dev/) 由 Cloudflare Workers 静态资源托管，源文件在 [`site/`](../site/)，无需构建。域名和静态目录配置见 [`wrangler.jsonc`](../wrangler.jsonc)。本地预览：
+
+```sh
+python3 -m http.server 8000 --directory site
+```
+
+打开 <http://localhost:8000>。生产部署需有 Cloudflare `fundbar` Worker 的写入权限；在仓库根目录运行：
+
+```sh
+npx --yes wrangler@4.169.1 login
+npx --yes wrangler@4.169.1 deploy
+```
+
+官网下载链接指向 GitHub 的最新正式 Release，不需要在发版时手动修改网页。
+
 ## 签名与发布
 
 默认构建使用 ad-hoc 签名。若使用 Developer ID 签名，先查看可用身份：
@@ -177,7 +194,7 @@ Apple 公证需要单独配置。使用 `xcrun notarytool store-credentials` 保
 ## 自动更新
 
 应用从 GitHub Release 更新：既不占用服务器，也不需要域名。安装后的应用读取
-`https://github.com/Alickx/mygo-fundbar/releases/latest/download/update-darwin-universal.json`，版本更高时下载增量或完整归档，用编译进应用的公钥校验 Ed25519 签名，重启后即为新版本。这一功能由 MyGo 的更新器提供，细节见其 [auto-updates](https://github.com/egoist/mygo/blob/main/docs/updates.md) 文档。
+`https://github.com/Alickx/fundbar/releases/latest/download/update-darwin-universal.json`，版本更高时下载增量或完整归档，用编译进应用的公钥校验 Ed25519 签名，重启后即为新版本。这一功能由 MyGo 的更新器提供，细节见其 [auto-updates](https://github.com/egoist/mygo/blob/main/docs/updates.md) 文档。仓库改名前构建的应用通过 GitHub 的旧地址重定向继续更新；不要复用 `Alickx/mygo-fundbar`，否则旧地址的重定向会失效。
 
 界面在应用自己的窗口里，不弹单独窗口：`internal/app/update.go` 负责检查、下载与状态机，`updateStrip`（`internal/app/view.go`）画在摘要栏下方，状态依次为「发现有新版本 → 下载更新（带进度条）→ 安装并重启」，另有「忽略」（记在 `funds.json` 的 `skippedVersion`，下一个版本照常提示）与「更新说明」（展开 CHANGELOG 原文）。应用菜单与菜单栏右键菜单的「检查更新…」走同一条路径，结果写在窗口底部状态行几秒。
 

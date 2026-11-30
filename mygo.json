@@ -9,7 +9,7 @@
   "out": "build",
   "updates": {
     "publicKey": "Gpvhw7WsGkeVrZa00F0vVVJP943QMdM+pd7mAVRZzBw=",
-    "github": "Alickx/mygo-fundbar"
+    "github": "Alickx/fundbar"
   },
   "macos": {
     "infoPlist": {

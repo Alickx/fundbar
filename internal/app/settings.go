@@ -265,7 +265,7 @@ func (a *App) settingsView(c *ui.Context) {
 				if ui.Button(c, "检查更新").Shrink(0).Clicked() {
 					a.CheckUpdate()
 				}
-				ui.Link(c, "GitHub", "https://github.com/Alickx/mygo-fundbar").
+				ui.Link(c, "GitHub", "https://github.com/Alickx/fundbar").
 					FontSize(12)
 			})
 			ui.Text(c, "数据来自天天基金与腾讯财经的公开接口；估值由季报重仓股推算，"+
