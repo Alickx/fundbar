@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How intraday fund estimates work (and why they miss the NAV)</title>
+  <meta name="description" content="The estimate formula, the 20% coverage floor, and the five reasons intraday estimates drift from the published NAV: stale filings, top-ten coverage, bonds, FX and fees.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080a0f">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Alickx">
+  <link rel="canonical" href="https://fundbar.alickx.dev/en/guides/estimate/">
+  <link rel="alternate" hreflang="zh-CN" href="https://fundbar.alickx.dev/guides/estimate/">
+  <link rel="alternate" hreflang="en" href="https://fundbar.alickx.dev/en/guides/estimate/">
+  <link rel="alternate" hreflang="x-default" href="https://fundbar.alickx.dev/en/guides/estimate/">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FundBar">
+  <meta property="og:title" content="How intraday fund estimates work (and why they miss the NAV)">
+  <meta property="og:description" content="Formula, coverage floor and five sources of drift.">
+  <meta property="og:url" content="https://fundbar.alickx.dev/en/guides/estimate/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How intraday fund estimates work">
+  <meta name="twitter:description" content="Formula, coverage floor and five sources of drift.">
+  <meta name="twitter:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <link rel="icon" href="/assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/site.js?v=3" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://fundbar.alickx.dev/en/guides/estimate/#article",
+        "headline": "How intraday fund estimates work (and why they miss the NAV)",
+        "description": "The estimate formula, the 20% coverage floor, and the five reasons estimates drift from the published NAV.",
+        "inLanguage": "en",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-05",
+        "mainEntityOfPage": "https://fundbar.alickx.dev/en/guides/estimate/",
+        "image": "https://fundbar.alickx.dev/assets/social.jpg",
+        "author": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
+        "publisher": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
+        "about": { "@type": "SoftwareApplication", "name": "FundBar", "url": "https://fundbar.alickx.dev/en/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "FundBar", "item": "https://fundbar.alickx.dev/en/" },
+          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://fundbar.alickx.dev/en/guides/estimate/" },
+          { "@type": "ListItem", "position": 3, "name": "Intraday estimates", "item": "https://fundbar.alickx.dev/en/guides/estimate/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How far off is a normal estimate?",
+            "acceptedAnswer": { "@type": "Answer", "text": "There is no fixed threshold. The further a fund has drifted from its last filing, the higher its bond and cash share, or the more FX exposure it carries, the larger the gap. Under 0.5 percentage points is common; a recently rebalanced fund can exceed 1 point." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do some funds show no estimate?",
+            "acceptedAnswer": { "@type": "Answer", "text": "When the top ten holdings used for the estimate cover less than 20% of NAV, the error is too large, so only the published NAV is shown." }
+          },
+          {
+            "@type": "Question",
+            "name": "How often does the estimate refresh?",
+            "acceptedAnswer": { "@type": "Answer", "text": "About once a minute during trading hours and about every 15 minutes otherwise; weekends and market holidays are not refreshed on a trading schedule." }
+          },
+          {
+            "@type": "Question",
+            "name": "Should I trade on the estimate?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. It only reflects today's move in the top ten holdings. It is useful for direction, not for timing; the official NAV comes from the fund company." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="header-left">
+        <a class="brand" href="/en/"><img src="/assets/icon.png" width="28" height="28" alt="">FundBar</a>
+        <span class="brand-tag">macOS</span>
+      </div>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/en/#features">Overview</a>
+        <a href="/en/#fund">One fund</a>
+        <a href="/en/#portfolio">Portfolio</a>
+        <a href="/en/#data">Data</a>
+        <a href="/en/#faq">FAQ</a>
+      </nav>
+      <div class="header-right">
+        <a class="lang-switch" href="/guides/estimate/" hreflang="zh-CN" lang="zh-CN" aria-label="切换到中文">中文</a>
+        <span class="status">DATA LOCAL</span>
+        <a class="button button-primary button-small" href="/en/#download">Download</a>
+        <details class="nav-menu">
+          <summary>Menu</summary>
+          <nav aria-label="Mobile navigation">
+            <a href="/en/#features">Overview</a>
+            <a href="/en/#fund">One fund</a>
+            <a href="/en/#portfolio">Portfolio</a>
+            <a href="/en/#data">Data</a>
+            <a href="/en/#faq">FAQ</a>
+            <a href="/en/#download">Download</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+    <span class="progress" aria-hidden="true"></span>
+  </header>
+
+  <main id="main" class="wrap article" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">FundBar</a></li>
+        <li><a href="/en/#data">Data notes</a></li>
+        <li aria-current="page">Intraday estimates</li>
+      </ol>
+    </nav>
+
+    <header class="article-head">
+      <p class="index">GUIDE / 01</p>
+      <h1>How intraday fund estimates work</h1>
+      <p class="article-lede">Estimate = the top ten holdings from the latest quarterly report × live quotes, scaled by the fund's equity position. It only covers part of the portfolio, so it will always drift. The official NAV still comes from the fund company after the close.</p>
+      <p class="article-meta">Updated 2026-12-05 · FundBar for macOS</p>
+    </header>
+
+    <div class="article-body">
+      <div class="callout">
+        <p><strong>Short answer:</strong> the estimate tells you roughly how the day is going, not what the NAV will be. Use it for direction and relative strength; do not read decimals into it.</p>
+      </div>
+
+      <h2 id="formula">The formula</h2>
+      <p><code>Estimated change ≈ Σ (holding's daily move × its weight in NAV) ÷ equity position</code></p>
+      <p>A simplified example: a fund holds 80% equities, its top ten holdings are 55% of NAV, and those stocks average +2% today. The estimated NAV move is roughly <strong>55% × 2% ÷ 80% ≈ 1.4%</strong>. The remaining 45% of the portfolio — other stocks, bonds, cash — is unknown, and that is the error term.</p>
+
+      <h2 id="coverage">The 20% coverage floor</h2>
+      <p>When the top ten holdings cover less than <strong>20%</strong> of NAV, the estimate becomes too noisy to be useful. FundBar then shows only the published NAV: refusing to guess beats guessing badly.</p>
+
+      <h2 id="deviation">Five sources of drift</h2>
+      <ol>
+        <li><strong>Stale filings.</strong> Quarterly reports lag by up to three months; the manager has likely traded since.</li>
+        <li><strong>Top ten only.</strong> Everything from holding eleven down, plus convertibles and IPO allocations, is outside the calculation.</li>
+        <li><strong>Bonds and cash.</strong> For pure bond, money-market and fixed-income-plus funds, most assets have no live price, so the estimate says little.</li>
+        <li><strong>FX and QDII.</strong> Overseas funds move with both the underlying market and the exchange rate, which keeps moving during local trading hours.</li>
+        <li><strong>Fees and distributions.</strong> Management and custody fees accrue daily; on dividend and split dates, NAV moves do not line up with market moves.</li>
+      </ol>
+
+      <h2 id="boundaries">How FundBar handles the edges</h2>
+      <ul>
+        <li><strong>Below 20% coverage</strong> it shows the published NAV instead of a falsely precise number.</li>
+        <li><strong>Refresh:</strong> about once a minute while trading, about every 15 minutes otherwise.</li>
+        <li><strong>Switches to the NAV</strong> once released, and records the day's estimate-versus-NAV gap so you can judge how accurate the estimate is for that fund.</li>
+        <li><strong>Returns are dividend-adjusted</strong>; on distribution and split dates the published change is used.</li>
+      </ul>
+
+      <h2 id="how-to-use">Using the number well</h2>
+      <ul>
+        <li><strong>Read direction, not decimals.</strong> Estimate +1.2% versus NAV +0.8% means the top holdings outperformed the rest of the book — that is the useful signal.</li>
+        <li><strong>Watch the gap over time.</strong> A widening gap across several days usually means the fund has been rebalanced.</li>
+        <li><strong>Do not use local trading hours for QDII.</strong> Their NAV depends on overseas closes and FX.</li>
+      </ul>
+
+      <h2 id="faq">Frequently asked</h2>
+      <div class="faq">
+        <details>
+          <summary>How far off is a normal estimate?</summary>
+          <p>No fixed threshold. Recent rebalancing, a high bond and cash share, or FX exposure all widen the gap. Under 0.5 points is common; a recently rebalanced fund can exceed 1.</p>
+        </details>
+        <details>
+          <summary>Why do some funds show no estimate?</summary>
+          <p>When the top ten cover less than 20% of NAV, only the published NAV is shown.</p>
+        </details>
+        <details>
+          <summary>How often does it refresh?</summary>
+          <p>About once a minute during trading hours, about every 15 minutes otherwise.</p>
+        </details>
+        <details>
+          <summary>Should I trade on the estimate?</summary>
+          <p>No. It reflects today's move in the top ten holdings only — good for direction, not for timing.</p>
+        </details>
+      </div>
+
+      <div class="cta-box">
+        <h2>Watch the estimate in your menu bar</h2>
+        <p>Holdings return, intraday estimates and the published NAV in one reading, stored locally.</p>
+        <div class="actions">
+          <a class="button button-primary" href="/en/#download">Download FundBar <span aria-hidden="true">↓</span></a>
+          <a class="button" href="https://github.com/Alickx/fundbar">View source <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <p class="article-foot">Read next: <a href="/en/guides/drawdown-recovery/">Drawdown and NAV recovery</a> · <a href="/en/#data">Full data notes</a> · <a href="https://alickx.dev/en/">Alickx.dev</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="/en/">FundBar</a>
+          <p>Open source · MIT</p>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">Product</p>
+          <ul>
+            <li><a href="/en/#features">Overview</a></li>
+            <li><a href="/en/#fund">One fund</a></li>
+            <li><a href="/en/#portfolio">Portfolio</a></li>
+            <li><a href="/en/#data">Data notes</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">Project</p>
+          <ul>
+            <li><a href="https://github.com/Alickx/fundbar">GitHub</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/releases">Releases</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">Issues</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">About</p>
+          <ul>
+            <li><a href="https://opensource.org/license/mit">MIT License</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/docs/DEVELOPMENT.md">Development guide</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">Report a problem</a></li>
+            <li><a href="https://alickx.dev/en/">Alickx.dev</a></li>
+            <li><a href="/guides/estimate/" hreflang="zh-CN" lang="zh-CN">中文</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-base">
+        <p>© 2026 FundBar contributors · Built with Go &amp; MyGo</p>
+        <p><a href="#top">Back to top ↑</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

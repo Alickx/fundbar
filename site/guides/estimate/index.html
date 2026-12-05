@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>基金盘中估值怎么算？为什么和晚上公布的净值不一样</title>
+  <meta name="description" content="盘中估值的计算方式、覆盖率下限，以及估值与净值产生偏差的五个来源：季报滞后、只覆盖前十大、债券与现金、汇率、费用分红。附 FundBar 的处理边界。">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080a0f">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Alickx">
+  <link rel="canonical" href="https://fundbar.alickx.dev/guides/estimate/">
+  <link rel="alternate" hreflang="zh-CN" href="https://fundbar.alickx.dev/guides/estimate/">
+  <link rel="alternate" hreflang="en" href="https://fundbar.alickx.dev/en/guides/estimate/">
+  <link rel="alternate" hreflang="x-default" href="https://fundbar.alickx.dev/en/guides/estimate/">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FundBar">
+  <meta property="og:title" content="基金盘中估值怎么算？为什么和净值不一样">
+  <meta property="og:description" content="计算公式、覆盖率下限与五个偏差来源，含 FundBar 的处理方式。">
+  <meta property="og:url" content="https://fundbar.alickx.dev/guides/estimate/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="基金盘中估值怎么算？">
+  <meta name="twitter:description" content="计算公式、覆盖率下限与五个偏差来源。">
+  <meta name="twitter:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <link rel="icon" href="/assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/site.js?v=3" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://fundbar.alickx.dev/guides/estimate/#article",
+        "headline": "基金盘中估值怎么算？为什么和晚上公布的净值不一样",
+        "description": "盘中估值的计算方式、覆盖率下限，以及估值与净值产生偏差的五个来源。",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-05",
+        "mainEntityOfPage": "https://fundbar.alickx.dev/guides/estimate/",
+        "image": "https://fundbar.alickx.dev/assets/social.jpg",
+        "author": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
+        "publisher": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
+        "about": { "@type": "SoftwareApplication", "name": "FundBar", "url": "https://fundbar.alickx.dev/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "FundBar", "item": "https://fundbar.alickx.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://fundbar.alickx.dev/guides/estimate/" },
+          { "@type": "ListItem", "position": 3, "name": "盘中估值", "item": "https://fundbar.alickx.dev/guides/estimate/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "盘中估值和净值差多少算正常？",
+            "acceptedAnswer": { "@type": "Answer", "text": "没有固定阈值。季报之后调仓越大、债券与现金占比越高、或涉及 QDII 与汇率，偏差就越大。单日 0.5 个百分点以内很常见，重仓股集中且刚调过仓的基金可能超过 1 个百分点。" }
+          },
+          {
+            "@type": "Question",
+            "name": "为什么有的基金看不到估值？",
+            "acceptedAnswer": { "@type": "Answer", "text": "当用于估算的前十大重仓股合计占基金净值不足 20% 时，估算误差过大，FundBar 会只显示已公布净值。" }
+          },
+          {
+            "@type": "Question",
+            "name": "估值多久更新一次？",
+            "acceptedAnswer": { "@type": "Answer", "text": "交易时段约每分钟更新一次，其余时间约 15 分钟；周末与休市日不按交易时段刷新。" }
+          },
+          {
+            "@type": "Question",
+            "name": "用估值做买入决策靠谱吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "不靠谱。估值只反映前十大重仓股的当日涨跌，用来判断方向可以，用来精确择时不行；实际净值以基金公司公布为准。" }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="header-left">
+        <a class="brand" href="/"><img src="/assets/icon.png" width="28" height="28" alt="">FundBar</a>
+        <span class="brand-tag">macOS</span>
+      </div>
+      <nav class="nav" aria-label="主导航">
+        <a href="/#features">速览</a>
+        <a href="/#fund">一只基金</a>
+        <a href="/#portfolio">组合</a>
+        <a href="/#data">数据</a>
+        <a href="/#faq">问答</a>
+      </nav>
+      <div class="header-right">
+        <a class="lang-switch" href="/en/guides/estimate/" hreflang="en" lang="en" aria-label="Read in English">EN</a>
+        <span class="status">DATA LOCAL</span>
+        <a class="button button-primary button-small" href="/#download">下载</a>
+        <details class="nav-menu">
+          <summary>菜单</summary>
+          <nav aria-label="移动导航">
+            <a href="/#features">速览</a>
+            <a href="/#fund">一只基金</a>
+            <a href="/#portfolio">组合</a>
+            <a href="/#data">数据</a>
+            <a href="/#faq">问答</a>
+            <a href="/#download">下载</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+    <span class="progress" aria-hidden="true"></span>
+  </header>
+
+  <main id="main" class="wrap article" tabindex="-1">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <ol>
+        <li><a href="/">FundBar</a></li>
+        <li><a href="/#data">数据说明</a></li>
+        <li aria-current="page">盘中估值</li>
+      </ol>
+    </nav>
+
+    <header class="article-head">
+      <p class="index">GUIDE / 01</p>
+      <h1>基金盘中估值是怎么算的？</h1>
+      <p class="article-lede">估值 = 最新季报的前十大重仓股 × 实时行情，再按股票仓位折算。它只覆盖一部分持仓，所以一定会有偏差；净值以基金公司晚上公布的为准。</p>
+      <p class="article-meta">更新于 2026-12-05 · 适用 macOS 版 FundBar</p>
+    </header>
+
+    <div class="article-body">
+      <div class="callout">
+        <p><strong>一句话结论：</strong>估值回答「今天大概涨跌多少」，不回答「今天净值是多少」。看方向、看相对强弱可以，精确到小数点没有意义。</p>
+      </div>
+
+      <h2 id="formula">计算方式</h2>
+      <p>朴素写法是这样：</p>
+      <p><code>估值涨跌幅 ≈ Σ（重仓股当日涨跌幅 × 该股占净值比例）÷ 股票仓位</code></p>
+      <p>举一个简化例子：某基金股票仓位 80%，前十大重仓合计占净值 55%，这些股票当天平均涨 2%，那么估算的净值涨幅约为 <strong>55% × 2% ÷ 80% ≈ 1.4%</strong>。剩下的 45% 持仓（其他股票、债券、现金）按未知处理，这就是误差来源。</p>
+
+      <h2 id="coverage">覆盖率下限：20%</h2>
+      <p>当用于估算的前十大重仓股合计占基金净值不足 <strong>20%</strong> 时，估算误差会大到失去意义。这时 FundBar 不显示估值，只显示已公布净值——不猜比猜错更诚实。</p>
+
+      <h2 id="deviation">估值与净值偏差的五个来源</h2>
+      <ol>
+        <li><strong>季报滞后。</strong>季报最多滞后三个月，基金经理在这期间调仓，你看到的持仓已经不是最新持仓。</li>
+        <li><strong>只覆盖前十大。</strong>第十一名之后的股票、可转债、打新持仓都不在计算里。</li>
+        <li><strong>债券与现金。</strong>纯债、货币、固收+ 基金的估值意义有限，因为大部分资产没有实时价格。</li>
+        <li><strong>汇率与 QDII。</strong>投资海外的基金同时受标的涨跌和汇率影响，A 股交易时段内汇率仍在变动。</li>
+        <li><strong>费用与分红。</strong>管理费、托管费按日计提；分红、拆分当日的净值变化会和行情不同步。</li>
+      </ol>
+
+      <h2 id="boundaries">FundBar 怎么处理这些边界</h2>
+      <ul>
+        <li><strong>覆盖率不足 20% 时只显示净值</strong>，不给一个看似精确的数字。</li>
+        <li><strong>刷新节奏</strong>：交易时段约 1 分钟，其余时间约 15 分钟，周末与休市日不按交易时段刷新。</li>
+        <li><strong>净值公布后自动切换</strong>，并把当日的估值与净值偏差记录下来，方便你回看这个基金的估值准不准。</li>
+        <li><strong>收益按前复权计算</strong>，分红、拆分当日按公布涨跌幅处理。</li>
+      </ul>
+
+      <h2 id="how-to-use">怎么用估值才有意义</h2>
+      <ul>
+        <li><strong>看方向，不看小数点。</strong>估 +1.2% 而净值 +0.8%，说明重仓股今天强于整体持仓，这个信息比精确值有用。</li>
+        <li><strong>结合季报看变化。</strong>如果连续多日估值与净值偏差变大，往往意味着基金调仓了。</li>
+        <li><strong>QDII 别用 A 股时段判断。</strong>它的净值取决于海外收盘与汇率，盘中估值的参考价值更低。</li>
+      </ul>
+
+      <h2 id="faq">常见问题</h2>
+      <div class="faq">
+        <details>
+          <summary>盘中估值和净值差多少算正常？</summary>
+          <p>没有固定阈值。季报之后调仓越大、债券与现金占比越高、或涉及 QDII 与汇率，偏差就越大。单日 0.5 个百分点以内很常见，刚调过仓的基金可能超过 1 个百分点。</p>
+        </details>
+        <details>
+          <summary>为什么有的基金看不到估值？</summary>
+          <p>前十大重仓合计占净值不足 20% 时，误差过大，只显示已公布净值。</p>
+        </details>
+        <details>
+          <summary>估值多久更新一次？</summary>
+          <p>交易时段约每分钟一次，其余时间约 15 分钟。</p>
+        </details>
+        <details>
+          <summary>用估值做买入决策靠谱吗？</summary>
+          <p>不靠谱。它只反映前十大重仓股的当日涨跌，适合判断方向，不适合精确择时。</p>
+        </details>
+      </div>
+
+      <div class="cta-box">
+        <h2>在菜单栏看着估值收盘</h2>
+        <p>FundBar 把持仓收益、估值与净值放在同一个菜单栏读数里，数据留在本机。</p>
+        <div class="actions">
+          <a class="button button-primary" href="/#download">下载 FundBar <span aria-hidden="true">↓</span></a>
+          <a class="button" href="https://github.com/Alickx/fundbar">查看源码 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <p class="article-foot">相关阅读：<a href="/guides/drawdown-recovery/">最大回撤与净值修复怎么看</a> · <a href="/#data">完整数据说明</a> · <a href="https://alickx.dev/">Alickx.dev</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="/">FundBar</a>
+          <p>开源 · MIT</p>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">产品</p>
+          <ul>
+            <li><a href="/#features">速览</a></li>
+            <li><a href="/#fund">一只基金</a></li>
+            <li><a href="/#portfolio">组合透视</a></li>
+            <li><a href="/#data">数据说明</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">项目</p>
+          <ul>
+            <li><a href="https://github.com/Alickx/fundbar">GitHub</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/releases">Releases</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/CHANGELOG.md">更新日志</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">Issues</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">关于</p>
+          <ul>
+            <li><a href="https://opensource.org/license/mit">MIT License</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/docs/DEVELOPMENT.md">开发指南</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">反馈问题</a></li>
+            <li><a href="https://alickx.dev/">Alickx.dev</a></li>
+            <li><a href="/en/guides/estimate/" hreflang="en" lang="en">English</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-base">
+        <p>© 2026 FundBar contributors · Built with Go &amp; MyGo</p>
+        <p><a href="#top">回到顶部 ↑</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

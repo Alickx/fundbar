@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drawdown and NAV recovery: three numbers, three misreads</title>
+  <meta name="description" content="What max drawdown, days to recover and distance to the peak mean, why they must be read together, and three common misreadings when comparing funds.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080a0f">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Alickx">
+  <link rel="canonical" href="https://fundbar.alickx.dev/en/guides/drawdown-recovery/">
+  <link rel="alternate" hreflang="zh-CN" href="https://fundbar.alickx.dev/guides/drawdown-recovery/">
+  <link rel="alternate" hreflang="en" href="https://fundbar.alickx.dev/en/guides/drawdown-recovery/">
+  <link rel="alternate" hreflang="x-default" href="https://fundbar.alickx.dev/en/guides/drawdown-recovery/">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FundBar">
+  <meta property="og:title" content="Drawdown and NAV recovery: three numbers, three misreads">
+  <meta property="og:description" content="Max drawdown, days to recover, distance to peak, and how to compare them fairly.">
+  <meta property="og:url" content="https://fundbar.alickx.dev/en/guides/drawdown-recovery/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Drawdown and NAV recovery">
+  <meta name="twitter:description" content="Three numbers, and how they are commonly misread.">
+  <meta name="twitter:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <link rel="icon" href="/assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/site.js?v=3" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://fundbar.alickx.dev/en/guides/drawdown-recovery/#article",
+        "headline": "Drawdown and NAV recovery: three numbers, three misreads",
+        "description": "Max drawdown, days to recover and distance to the peak, why they must be read together, and three common misreadings.",
+        "inLanguage": "en",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-05",
+        "mainEntityOfPage": "https://fundbar.alickx.dev/en/guides/drawdown-recovery/",
+        "image": "https://fundbar.alickx.dev/assets/social.jpg",
+        "author": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
+        "publisher": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
+        "about": { "@type": "SoftwareApplication", "name": "FundBar", "url": "https://fundbar.alickx.dev/en/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "FundBar", "item": "https://fundbar.alickx.dev/en/" },
+          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://fundbar.alickx.dev/en/guides/drawdown-recovery/" },
+          { "@type": "ListItem", "position": 3, "name": "Drawdown and recovery", "item": "https://fundbar.alickx.dev/en/guides/drawdown-recovery/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is max drawdown the same as the worst daily drop?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. The worst daily drop is one day; max drawdown is the cumulative fall from a peak to the subsequent low, which better reflects what holding the fund felt like." }
+          },
+          {
+            "@type": "Question",
+            "name": "How are days to recover counted?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Calendar days from the low back to the previous peak. If the fund has not recovered yet, read the distance to peak instead." }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a smaller drawdown mean a safer fund?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Not necessarily. Young funds that have not lived through a full decline look calm by construction; compare within the same category and window." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="header-left">
+        <a class="brand" href="/en/"><img src="/assets/icon.png" width="28" height="28" alt="">FundBar</a>
+        <span class="brand-tag">macOS</span>
+      </div>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/en/#features">Overview</a>
+        <a href="/en/#fund">One fund</a>
+        <a href="/en/#portfolio">Portfolio</a>
+        <a href="/en/#data">Data</a>
+        <a href="/en/#faq">FAQ</a>
+      </nav>
+      <div class="header-right">
+        <a class="lang-switch" href="/guides/drawdown-recovery/" hreflang="zh-CN" lang="zh-CN" aria-label="切换到中文">中文</a>
+        <span class="status">DATA LOCAL</span>
+        <a class="button button-primary button-small" href="/en/#download">Download</a>
+        <details class="nav-menu">
+          <summary>Menu</summary>
+          <nav aria-label="Mobile navigation">
+            <a href="/en/#features">Overview</a>
+            <a href="/en/#fund">One fund</a>
+            <a href="/en/#portfolio">Portfolio</a>
+            <a href="/en/#data">Data</a>
+            <a href="/en/#faq">FAQ</a>
+            <a href="/en/#download">Download</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+    <span class="progress" aria-hidden="true"></span>
+  </header>
+
+  <main id="main" class="wrap article" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">FundBar</a></li>
+        <li><a href="/en/#fund">Fund detail</a></li>
+        <li aria-current="page">Drawdown and recovery</li>
+      </ol>
+    </nav>
+
+    <header class="article-head">
+      <p class="index">GUIDE / 02</p>
+      <h1>Drawdown and NAV recovery</h1>
+      <p class="article-lede">Drawdown answers "how bad did it get", recovery answers "how long until the previous high". Read only one and you will treat a deep-but-quick fall the same as a shallow three-year hole.</p>
+      <p class="article-meta">Updated 2026-12-05 · FundBar for macOS</p>
+    </header>
+
+    <div class="article-body">
+      <div class="callout">
+        <p><strong>Short answer:</strong> drawdown decides whether you can hold on, recovery decides how long you must. Compare both in the same window, against funds in the same category.</p>
+      </div>
+
+      <h2 id="three-numbers">The three numbers</h2>
+      <ul>
+        <li><strong>Max drawdown.</strong> The largest cumulative fall from any peak to the following low within the window. It is the worst case a holder actually lived through.</li>
+        <li><strong>Days to recover.</strong> Calendar days from the low back to the previous peak; unrecovered positions show as not yet recovered.</li>
+        <li><strong>Distance to peak.</strong> How far the current NAV sits below the window's high — "am I still underwater".</li>
+      </ul>
+
+      <h2 id="together">Why they belong together</h2>
+      <p>Fund A: −30% max drawdown, recovered in 60 days. Fund B: −15%, still 400 days under water. Sorting by drawdown alone picks B, yet B's holders waited over a year. If A's −30% happened inside three months and snapped back, the lived experience may be no worse.</p>
+      <p>That is why FundBar shades the drawdown and the recovery separately: a deep V and a long slope look different at a glance.</p>
+
+      <h2 id="in-fundbar">Where to look in FundBar</h2>
+      <ol>
+        <li>Open a fund and go to the NAV chart.</li>
+        <li>Switch the window to one year or since inception — the conclusion changes with the window.</li>
+        <li>Read the shaded drawdown and recovery segments, plus recovery progress, distance to peak and days to recover.</li>
+        <li>Overlay up to three peer funds so drawdown and recovery share one time axis.</li>
+      </ol>
+      <p>If the manager changed in the last three years, start the chart on the current manager's first day so the previous manager's record is not counted.</p>
+
+      <h2 id="misread">Three common misreads</h2>
+      <ul>
+        <li><strong>Young funds look calm.</strong> A short history without a full decline produces a small drawdown by construction.</li>
+        <li><strong>Distributions are not losses.</strong> On dividend and split dates the NAV steps down while total assets do not; use the adjusted series.</li>
+        <li><strong>Changing the window changes the answer.</strong> −5% over one month and −35% since inception are different statements; compare like with like.</li>
+      </ul>
+
+      <h2 id="faq">Frequently asked</h2>
+      <div class="faq">
+        <details>
+          <summary>Is max drawdown the same as the worst daily drop?</summary>
+          <p>No. The worst daily drop is one session; max drawdown is the cumulative peak-to-low fall over time, which matches what holding felt like.</p>
+        </details>
+        <details>
+          <summary>How are days to recover counted?</summary>
+          <p>Calendar days from the low back to the previous peak; if not recovered, read distance to peak.</p>
+        </details>
+        <details>
+          <summary>Does a smaller drawdown mean a safer fund?</summary>
+          <p>Not necessarily. Compare within the same category and the same window.</p>
+        </details>
+      </div>
+
+      <div class="cta-box">
+        <h2>See drawdown and recovery on one chart</h2>
+        <p>FundBar shades drawdown and recovery separately and compares up to three funds, all stored locally.</p>
+        <div class="actions">
+          <a class="button button-primary" href="/en/#download">Download FundBar <span aria-hidden="true">↓</span></a>
+          <a class="button" href="https://github.com/Alickx/fundbar">View source <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <p class="article-foot">Read next: <a href="/en/guides/estimate/">How intraday estimates work</a> · <a href="/en/#fund">Fund detail</a> · <a href="https://alickx.dev/en/">Alickx.dev</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="/en/">FundBar</a>
+          <p>Open source · MIT</p>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">Product</p>
+          <ul>
+            <li><a href="/en/#features">Overview</a></li>
+            <li><a href="/en/#fund">One fund</a></li>
+            <li><a href="/en/#portfolio">Portfolio</a></li>
+            <li><a href="/en/#data">Data notes</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">Project</p>
+          <ul>
+            <li><a href="https://github.com/Alickx/fundbar">GitHub</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/releases">Releases</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">Issues</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">About</p>
+          <ul>
+            <li><a href="https://opensource.org/license/mit">MIT License</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/docs/DEVELOPMENT.md">Development guide</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">Report a problem</a></li>
+            <li><a href="https://alickx.dev/en/">Alickx.dev</a></li>
+            <li><a href="/guides/drawdown-recovery/" hreflang="zh-CN" lang="zh-CN">中文</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-base">
+        <p>© 2026 FundBar contributors · Built with Go &amp; MyGo</p>
+        <p><a href="#top">Back to top ↑</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

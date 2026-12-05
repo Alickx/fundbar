@@ -670,3 +670,40 @@ h3 { font-size: 1.05rem; line-height: 1.4; font-weight: 600; }
 
 /* English headline is longer; keep it on two lines at the same hero height. */
 html[lang="en"] .hero h1 { font-size: clamp(2.5rem, 5vw, 4.1rem); }
+
+/* Long-form guides */
+
+.article { padding-block: clamp(40px, 5vw, 72px) clamp(48px, 6vw, 88px); }
+.article .breadcrumb { color: var(--faint); font: 11px/1.6 var(--mono); letter-spacing: .08em; }
+.article .breadcrumb ol { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; padding: 0; list-style: none; }
+.article .breadcrumb li + li::before { content: '/'; margin-right: 8px; color: var(--line-strong); }
+.article .breadcrumb a { color: var(--muted); text-decoration: none; }
+.article .breadcrumb a:hover { color: var(--text); }
+.article-head { max-width: 46rem; margin-top: 22px; }
+.article-head h1 { font-size: clamp(1.95rem, 4.4vw, 3rem); line-height: 1.1; letter-spacing: -.03em; }
+.article-lede { margin-top: 16px; color: var(--text); font-size: clamp(1rem, 1.6vw, 1.08rem); line-height: 1.7; }
+.article-meta { margin-top: 14px; color: var(--faint); font: 12px/1.6 var(--mono); }
+.article-body { max-width: 46rem; margin-top: 34px; }
+.article-body h2 { margin-top: 40px; font-size: clamp(1.35rem, 2.4vw, 1.75rem); line-height: 1.3; }
+.article-body h3 { margin-top: 26px; font-size: 1.05rem; }
+.article-body p { margin-top: 14px; color: var(--muted); font-size: 1rem; line-height: 1.8; }
+.article-body strong { color: var(--text); }
+.article-body a { color: var(--amber); text-underline-offset: 3px; }
+.article-body ul, .article-body ol { margin: 16px 0 0; padding-left: 20px; color: var(--muted); line-height: 1.75; }
+.article-body ul { list-style: disc; }
+.article-body ol { list-style: decimal; }
+.article-body li + li { margin-top: 8px; }
+.article-body code { color: var(--text); }
+.article-body .table-wrap { margin-top: 22px; }
+.callout { margin-top: 24px; padding: 16px 18px; border: 1px solid var(--line); border-left: 3px solid var(--amber); background: var(--panel); }
+.callout p { margin: 0; font-size: .95rem; }
+.callout p + p { margin-top: 8px; }
+.cta-box { margin-top: 44px; padding: clamp(20px, 3vw, 28px); border: 1px solid var(--line-strong); background: var(--panel-2); }
+.cta-box h2 { margin: 0; font-size: 1.3rem; }
+.cta-box p { margin-top: 8px; color: var(--muted); font-size: .94rem; }
+.cta-box .actions { margin-top: 18px; }
+.article-foot { max-width: 46rem; margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--faint); font-size: .875rem; line-height: 1.8; }
+.article-foot a { color: var(--amber); }
+@media (max-width: 620px) {
+  .article-body p { font-size: .96rem; }
+}

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>最大回撤和净值修复怎么看：三个数字与三个误读</title>
+  <meta name="description" content="最大回撤、修复天数、距区间高点的定义与关系，三个常见误读（新基金、分红除权、区间选择），以及 FundBar 里的查看步骤。">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080a0f">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Alickx">
+  <link rel="canonical" href="https://fundbar.alickx.dev/guides/drawdown-recovery/">
+  <link rel="alternate" hreflang="zh-CN" href="https://fundbar.alickx.dev/guides/drawdown-recovery/">
+  <link rel="alternate" hreflang="en" href="https://fundbar.alickx.dev/en/guides/drawdown-recovery/">
+  <link rel="alternate" hreflang="x-default" href="https://fundbar.alickx.dev/en/guides/drawdown-recovery/">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FundBar">
+  <meta property="og:title" content="最大回撤和净值修复怎么看">
+  <meta property="og:description" content="三个数字的定义、关系与常见误读。">
+  <meta property="og:url" content="https://fundbar.alickx.dev/guides/drawdown-recovery/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="最大回撤和净值修复怎么看">
+  <meta name="twitter:description" content="三个数字的定义、关系与常见误读。">
+  <meta name="twitter:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <link rel="icon" href="/assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/site.js?v=3" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://fundbar.alickx.dev/guides/drawdown-recovery/#article",
+        "headline": "最大回撤和净值修复怎么看：三个数字与三个误读",
+        "description": "最大回撤、修复天数与距区间高点的定义、关系、常见误读，以及 FundBar 的查看步骤。",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-05",
+        "dateModified": "2026-12-05",
+        "mainEntityOfPage": "https://fundbar.alickx.dev/guides/drawdown-recovery/",
+        "image": "https://fundbar.alickx.dev/assets/social.jpg",
+        "author": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
+        "publisher": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
+        "about": { "@type": "SoftwareApplication", "name": "FundBar", "url": "https://fundbar.alickx.dev/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "FundBar", "item": "https://fundbar.alickx.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://fundbar.alickx.dev/guides/drawdown-recovery/" },
+          { "@type": "ListItem", "position": 3, "name": "回撤与修复", "item": "https://fundbar.alickx.dev/guides/drawdown-recovery/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "最大回撤和最大跌幅是一回事吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "不是。最大跌幅通常是单日跌幅；最大回撤是从某个高点到随后最低点的累计跌幅，跨越一段时间，更能反映持有体验。" }
+          },
+          {
+            "@type": "Question",
+            "name": "修复天数怎么算？",
+            "acceptedAnswer": { "@type": "Answer", "text": "从回撤最低点回到此前高点所用的自然日天数。如果至今没有回到前高，就是尚未修复，应看「距区间高点」还差多少。" }
+          },
+          {
+            "@type": "Question",
+            "name": "回撤小的基金一定更稳吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "不一定。成立时间短、还没经历过完整下跌周期的基金，回撤天然偏小；要和同类、同区间的基金比较才有意义。" }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="header-left">
+        <a class="brand" href="/"><img src="/assets/icon.png" width="28" height="28" alt="">FundBar</a>
+        <span class="brand-tag">macOS</span>
+      </div>
+      <nav class="nav" aria-label="主导航">
+        <a href="/#features">速览</a>
+        <a href="/#fund">一只基金</a>
+        <a href="/#portfolio">组合</a>
+        <a href="/#data">数据</a>
+        <a href="/#faq">问答</a>
+      </nav>
+      <div class="header-right">
+        <a class="lang-switch" href="/en/guides/drawdown-recovery/" hreflang="en" lang="en" aria-label="Read in English">EN</a>
+        <span class="status">DATA LOCAL</span>
+        <a class="button button-primary button-small" href="/#download">下载</a>
+        <details class="nav-menu">
+          <summary>菜单</summary>
+          <nav aria-label="移动导航">
+            <a href="/#features">速览</a>
+            <a href="/#fund">一只基金</a>
+            <a href="/#portfolio">组合</a>
+            <a href="/#data">数据</a>
+            <a href="/#faq">问答</a>
+            <a href="/#download">下载</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+    <span class="progress" aria-hidden="true"></span>
+  </header>
+
+  <main id="main" class="wrap article" tabindex="-1">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <ol>
+        <li><a href="/">FundBar</a></li>
+        <li><a href="/#fund">基金详情</a></li>
+        <li aria-current="page">回撤与修复</li>
+      </ol>
+    </nav>
+
+    <header class="article-head">
+      <p class="index">GUIDE / 02</p>
+      <h1>最大回撤和净值修复怎么看？</h1>
+      <p class="article-lede">回撤回答「最坏的时候跌了多少」，修复回答「回到前高用了多久」。只看其中一个，很容易把「跌得深但恢复快」和「跌得浅但三年没回来」当成同一类基金。</p>
+      <p class="article-meta">更新于 2026-12-05 · 适用 macOS 版 FundBar</p>
+    </header>
+
+    <div class="article-body">
+      <div class="callout">
+        <p><strong>一句话结论：</strong>回撤决定你能不能拿住，修复决定你要拿多久。两个数字要放在同一区间、和同类基金一起看。</p>
+      </div>
+
+      <h2 id="three-numbers">三个数字</h2>
+      <ul>
+        <li><strong>最大回撤。</strong>区间内从任意高点到之后最低点的最大累计跌幅。它衡量最坏情况，是持有人真实体验的上限。</li>
+        <li><strong>修复天数。</strong>从最低点回到此前高点用了多少天。没回到前高的，显示为尚未修复。</li>
+        <li><strong>距区间高点。</strong>当前净值距离区间最高点还差多少百分比。它回答「现在还在坑里吗」。</li>
+      </ul>
+
+      <h2 id="together">为什么要一起看</h2>
+      <p>假设两只基金：A 最大回撤 −30%，60 天修复；B 最大回撤 −15%，但 400 天还没回到前高。只看回撤会选 B，但 B 的持有人要熬一年多。反过来，如果 A 的 −30% 发生在三个月内又迅速修复，体验未必比 B 差。</p>
+      <p>这也是 FundBar 把回撤段和修复段分开着色的原因：一眼能看出这段跌幅是「深 V」还是「长坡」。</p>
+
+      <h2 id="in-fundbar">在 FundBar 里怎么看</h2>
+      <ol>
+        <li>打开一只基金，进入净值走势。</li>
+        <li>把区间切到近 1 年或成立以来——区间不同，结论会完全不同。</li>
+        <li>看回撤与修复的分段着色，以及修复进度、距高点与修复天数三个读数。</li>
+        <li>最多叠加三只同类基金对比，把回撤和修复放在同一时间轴上。</li>
+      </ol>
+      <p>近三年更换过基金经理的基金，可以从现任经理上任日开始看，避免把前任的业绩算进来。</p>
+
+      <h2 id="misread">三个常见误读</h2>
+      <ul>
+        <li><strong>新基金回撤小。</strong>成立时间短、没经历过完整下跌周期，回撤天然偏小，直接比较没有意义。</li>
+        <li><strong>把分红除权当下跌。</strong>分红、拆分当天的净值会下跳，但持有人的总资产没变。看前复权曲线才准确。</li>
+        <li><strong>换区间就换结论。</strong>近 1 月回撤 5% 和成立以来回撤 35% 说的是两件事，比较时必须同区间。</li>
+      </ul>
+
+      <h2 id="faq">常见问题</h2>
+      <div class="faq">
+        <details>
+          <summary>最大回撤和最大跌幅是一回事吗？</summary>
+          <p>不是。最大跌幅通常指单日跌幅；最大回撤是从高点到随后最低点的累计跌幅，跨越一段时间，更能反映持有体验。</p>
+        </details>
+        <details>
+          <summary>修复天数怎么算？</summary>
+          <p>从最低点回到此前高点所用的自然日天数；尚未回到前高的，看「距区间高点」还差多少。</p>
+        </details>
+        <details>
+          <summary>回撤小的基金一定更稳吗？</summary>
+          <p>不一定。成立时间短、还没经历完整下跌周期的基金回撤天然偏小，要和同类、同区间比较。</p>
+        </details>
+      </div>
+
+      <div class="cta-box">
+        <h2>把回撤和修复放在同一张图上</h2>
+        <p>FundBar 的净值走势支持回撤修复着色、最多三只对比，数据留在本机。</p>
+        <div class="actions">
+          <a class="button button-primary" href="/#download">下载 FundBar <span aria-hidden="true">↓</span></a>
+          <a class="button" href="https://github.com/Alickx/fundbar">查看源码 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <p class="article-foot">相关阅读：<a href="/guides/estimate/">盘中估值怎么算</a> · <a href="/#fund">基金详情说明</a> · <a href="https://alickx.dev/">Alickx.dev</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="/">FundBar</a>
+          <p>开源 · MIT</p>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">产品</p>
+          <ul>
+            <li><a href="/#features">速览</a></li>
+            <li><a href="/#fund">一只基金</a></li>
+            <li><a href="/#portfolio">组合透视</a></li>
+            <li><a href="/#data">数据说明</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">项目</p>
+          <ul>
+            <li><a href="https://github.com/Alickx/fundbar">GitHub</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/releases">Releases</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/CHANGELOG.md">更新日志</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">Issues</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">关于</p>
+          <ul>
+            <li><a href="https://opensource.org/license/mit">MIT License</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/docs/DEVELOPMENT.md">开发指南</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">反馈问题</a></li>
+            <li><a href="https://alickx.dev/">Alickx.dev</a></li>
+            <li><a href="/en/guides/drawdown-recovery/" hreflang="en" lang="en">English</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-base">
+        <p>© 2026 FundBar contributors · Built with Go &amp; MyGo</p>
+        <p><a href="#top">回到顶部 ↑</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
