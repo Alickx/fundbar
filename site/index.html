@@ -7,24 +7,108 @@
   <meta name="description" content="开源的 macOS 菜单栏基金工具。盘中估值、净值走势、持仓收益与组合透视，都在一个原生窗口里。无需注册，数据留在本机。">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#080a0f">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Alickx">
   <link rel="canonical" href="https://fundbar.alickx.dev/">
+  <link rel="alternate" hreflang="zh-CN" href="https://fundbar.alickx.dev/">
+  <link rel="alternate" hreflang="en" href="https://fundbar.alickx.dev/en/">
+  <link rel="alternate" hreflang="x-default" href="https://fundbar.alickx.dev/en/">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FundBar">
   <meta property="og:title" content="FundBar — 把基金，放进菜单栏">
   <meta property="og:description" content="开源的 macOS 菜单栏基金工具。盘中估值、净值走势、持仓收益与组合透视，都在一个原生窗口里。无需注册，数据留在本机。">
   <meta property="og:url" content="https://fundbar.alickx.dev/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:image" content="https://fundbar.alickx.dev/assets/social.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:alt" content="FundBar 主窗口与菜单栏小窗，示例持仓。">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FundBar — 把基金，放进菜单栏">
+  <meta name="twitter:description" content="开源的 macOS 菜单栏基金工具：盘中估值、净值走势、持仓收益与组合透视，数据留在本机。">
   <meta name="twitter:image" content="https://fundbar.alickx.dev/assets/social.jpg">
   <meta name="twitter:image:alt" content="FundBar 主窗口与菜单栏小窗，示例持仓。">
   <link rel="icon" href="assets/icon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
-  <link rel="stylesheet" href="styles.css?v=1">
-  <script src="site.js?v=1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script src="site.js?v=2" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://fundbar.alickx.dev/#app",
+        "name": "FundBar",
+        "alternateName": "FundBar 基金菜单栏工具",
+        "description": "开源的 macOS 菜单栏基金工具：盘中估值、净值走势、持仓收益与组合透视，数据保存在本机。",
+        "url": "https://fundbar.alickx.dev/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "macOS",
+        "softwareVersion": "0.7.1",
+        "license": "https://opensource.org/license/mit",
+        "isAccessibleForFree": true,
+        "inLanguage": ["zh-CN", "en"],
+        "downloadUrl": "https://github.com/Alickx/fundbar/releases/latest",
+        "image": "https://fundbar.alickx.dev/assets/social.jpg",
+        "screenshot": "https://fundbar.alickx.dev/assets/main-dark.webp",
+        "author": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
+        "sameAs": ["https://github.com/Alickx/fundbar"],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": ["菜单栏持仓收益", "盘中估值", "净值走势与回撤修复", "组合行业与重仓股透视", "交易记录与已实现收益", "本地存储与导出"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://fundbar.alickx.dev/#website",
+        "url": "https://fundbar.alickx.dev/",
+        "name": "FundBar",
+        "description": "开源的 macOS 菜单栏基金工具，盘中估值、净值走势与组合透视。",
+        "inLanguage": ["zh-CN", "en"],
+        "publisher": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://fundbar.alickx.dev/#faq",
+        "inLanguage": "zh-CN",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "盘中估值为什么和晚上公布的净值不一样？",
+            "acceptedAnswer": { "@type": "Answer", "text": "估值只覆盖最近季报的前十大重仓股，再按股票仓位折算。季报之后的调仓、债券和现金部分、汇率变化，都会让估值与净值产生偏差。" }
+          },
+          {
+            "@type": "Question",
+            "name": "会上传我的持仓吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "不会。自选、持仓和交易记录保存在本机 ~/Library/Application Support/FundBar/；只有行情请求会访问公开接口。" }
+          },
+          {
+            "@type": "Question",
+            "name": "需要付费或登录吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "不需要。项目以 MIT 协议开源，下载即用，无需账号。" }
+          },
+          {
+            "@type": "Question",
+            "name": "支持 Windows 或 iPhone 吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "目前只有 macOS 版，同一个安装包支持 Apple Silicon 与 Intel Mac。" }
+          },
+          {
+            "@type": "Question",
+            "name": "怎么更新？",
+            "acceptedAnswer": { "@type": "Answer", "text": "应用内会检查新版本，下载完成后重启即可；也可以从 GitHub Releases 手动下载。" }
+          },
+          {
+            "@type": "Question",
+            "name": "首次打开被 macOS 拦截怎么办？",
+            "acceptedAnswer": { "@type": "Answer", "text": "默认构建使用 ad-hoc 签名，尚未公证。确认安装包来自本仓库后，在终端执行 xattr -dr com.apple.quarantine /Applications/FundBar.app，再重新打开。" }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳到正文</a>
@@ -43,6 +127,7 @@
         <a href="#faq">问答</a>
       </nav>
       <div class="header-right">
+        <a class="lang-switch" href="en/" hreflang="en" lang="en" aria-label="Switch to English">EN</a>
         <span class="status">DATA LOCAL</span>
         <a class="button button-primary button-small" href="#download">下载</a>
         <details class="nav-menu">
@@ -357,6 +442,8 @@
             <li><a href="https://opensource.org/license/mit">MIT License</a></li>
             <li><a href="https://github.com/Alickx/fundbar/blob/main/docs/DEVELOPMENT.md">开发指南</a></li>
             <li><a href="https://github.com/Alickx/fundbar/issues">反馈问题</a></li>
+            <li><a href="https://alickx.dev/">Alickx.dev</a></li>
+            <li><a href="en/" hreflang="en" lang="en">English</a></li>
           </ul>
         </div>
       </div>

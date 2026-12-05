@@ -649,3 +649,24 @@ h3 { font-size: 1.05rem; line-height: 1.4; font-weight: 600; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   [data-reveal].is-pending { opacity: 1; transform: none; }
 }
+
+/* Language switch */
+
+.lang-switch {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font: 10px/1 var(--mono);
+  letter-spacing: .1em;
+  text-decoration: none;
+}
+
+.lang-switch:hover { border-color: var(--line-strong); color: var(--text); }
+
+@media (max-width: 900px) {
+  .lang-switch { padding: 6px 9px; }
+}
+
+/* English headline is longer; keep it on two lines at the same hero height. */
+html[lang="en"] .hero h1 { font-size: clamp(2.5rem, 5vw, 4.1rem); }

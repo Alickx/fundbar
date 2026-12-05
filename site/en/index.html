@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FundBar — Your funds, in the menu bar</title>
+  <meta name="description" content="Open-source macOS menu bar app for mutual funds. Intraday estimates, NAV charts, holdings and portfolio views in one native window. No sign-up, data stays on your Mac.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080a0f">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Alickx">
+  <link rel="canonical" href="https://fundbar.alickx.dev/en/">
+  <link rel="alternate" hreflang="zh-CN" href="https://fundbar.alickx.dev/">
+  <link rel="alternate" hreflang="en" href="https://fundbar.alickx.dev/en/">
+  <link rel="alternate" hreflang="x-default" href="https://fundbar.alickx.dev/en/">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FundBar">
+  <meta property="og:title" content="FundBar — Your funds, in the menu bar">
+  <meta property="og:description" content="Open-source macOS menu bar app for mutual funds. Intraday estimates, NAV charts, holdings and portfolio views in one native window. No sign-up, data stays on your Mac.">
+  <meta property="og:url" content="https://fundbar.alickx.dev/en/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="FundBar main window and menu bar panel with sample holdings.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FundBar — Your funds, in the menu bar">
+  <meta name="twitter:description" content="Open-source macOS menu bar app for mutual funds: intraday estimates, NAV charts and portfolio views. Data stays on your Mac.">
+  <meta name="twitter:image" content="https://fundbar.alickx.dev/assets/social.jpg">
+  <meta name="twitter:image:alt" content="FundBar main window and menu bar panel with sample holdings.">
+  <link rel="icon" href="../assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/icon-180.png">
+  <link rel="stylesheet" href="../styles.css?v=2">
+  <script src="../site.js?v=2" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://fundbar.alickx.dev/#app",
+        "name": "FundBar",
+        "alternateName": "FundBar menu bar fund tracker",
+        "description": "Open-source macOS menu bar app for mutual funds: intraday estimates, NAV charts, holdings and portfolio look-through, stored locally.",
+        "url": "https://fundbar.alickx.dev/en/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "macOS",
+        "softwareVersion": "0.7.1",
+        "license": "https://opensource.org/license/mit",
+        "isAccessibleForFree": true,
+        "inLanguage": ["en", "zh-CN"],
+        "downloadUrl": "https://github.com/Alickx/fundbar/releases/latest",
+        "image": "https://fundbar.alickx.dev/assets/social.jpg",
+        "screenshot": "https://fundbar.alickx.dev/assets/main-dark.webp",
+        "author": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
+        "sameAs": ["https://github.com/Alickx/fundbar"],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": ["Menu bar holdings return", "Intraday estimates", "NAV chart with drawdown recovery", "Portfolio sector and top-holding look-through", "Trade log with realised gains", "Local storage and export"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://fundbar.alickx.dev/#website",
+        "url": "https://fundbar.alickx.dev/en/",
+        "name": "FundBar",
+        "description": "Open-source macOS menu bar app for mutual funds: intraday estimates, NAV charts and portfolio look-through.",
+        "inLanguage": ["en", "zh-CN"],
+        "publisher": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://fundbar.alickx.dev/en/#faq",
+        "inLanguage": "en",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does the intraday estimate differ from the NAV published in the evening?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The estimate only covers the top ten holdings from the latest quarterly report, scaled by the fund's equity position. Later rebalancing, the bond and cash portion, and currency moves all push the estimate away from the official NAV." }
+          },
+          {
+            "@type": "Question",
+            "name": "Are my holdings uploaded?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Watchlist, holdings and trade log are stored locally in ~/Library/Application Support/FundBar/, and only market data requests reach public endpoints." }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it cost anything or need an account?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. FundBar is MIT licensed and works right after download, with no account or subscription." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there a Windows or iPhone version?",
+            "acceptedAnswer": { "@type": "Answer", "text": "macOS only for now; one universal build covers both Apple Silicon and Intel Macs." }
+          },
+          {
+            "@type": "Question",
+            "name": "How do updates work?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The app checks for new versions and asks you to restart after the download, or you can download manually from GitHub Releases." }
+          },
+          {
+            "@type": "Question",
+            "name": "What if macOS blocks the first launch?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Default builds use an ad-hoc signature and are not notarised. Once you have confirmed the download comes from this repository, run xattr -dr com.apple.quarantine /Applications/FundBar.app in Terminal and open the app again." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="header-left">
+        <a class="brand" href="#top"><img src="../assets/icon.png" width="28" height="28" alt="">FundBar</a>
+        <span class="brand-tag">macOS</span>
+      </div>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#features">Overview</a>
+        <a href="#fund">One fund</a>
+        <a href="#portfolio">Portfolio</a>
+        <a href="#data">Data</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="header-right">
+        <a class="lang-switch" href="../" hreflang="zh-CN" lang="zh-CN" aria-label="切换到中文">中文</a>
+        <span class="status">DATA LOCAL</span>
+        <a class="button button-primary button-small" href="#download">Download</a>
+        <details class="nav-menu">
+          <summary>Menu</summary>
+          <nav aria-label="Mobile navigation">
+            <a href="#features">Overview</a>
+            <a href="#fund">One fund</a>
+            <a href="#portfolio">Portfolio</a>
+            <a href="#data">Data</a>
+            <a href="#faq">FAQ</a>
+            <a href="#download">Download</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+    <span class="progress" aria-hidden="true"></span>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="tagline">macOS / MENU BAR / MIT</p>
+        <h1 id="hero-title">Your funds,<br>in the menu bar.<span class="caret" aria-hidden="true"></span></h1>
+        <p class="brandline">// Fund moves, at a glance.</p>
+        <p class="lede">Intraday estimates, NAV history, holdings returns and trade log in one native Mac app. No browser tab, no account.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#download">Download for macOS <span aria-hidden="true">↓</span></a>
+          <a class="button" href="https://github.com/Alickx/fundbar">View source <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="fine">Apple Silicon / Intel · universal build · free and open source</p>
+      </div>
+
+      <figure class="hero-plate">
+        <div class="menubar" aria-hidden="true">
+          <span class="menubar-left"><img src="../assets/icon.png" width="16" height="16" alt="">FundBar</span>
+          <span class="menubar-center"><span class="up">+18.77</span><span class="menubar-muted">+0.30%</span></span>
+          <span class="menubar-right"><span>Sample</span><span>12:00</span></span>
+        </div>
+        <div class="hero-figure">
+          <img class="shot-main" src="../assets/main-dark.webp" width="2160" height="1680" fetchpriority="high" decoding="async" alt="FundBar main window with sample holdings: holdings and watchlist groups on the left, daily return, NAV chart, sector allocation and top holdings on the right.">
+          <img class="handheld" src="../assets/panel-dark.webp" width="640" height="678" loading="lazy" decoding="async" alt="FundBar dark menu bar panel with sample returns and four funds.">
+        </div>
+        <figcaption class="hero-caption">
+          <span>FIG.01 — Main window and menu bar panel</span>
+          <span>Sample holdings · red up, green down · estimates from quarterly reports</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="tape" aria-label="Key numbers">
+      <div class="wrap tape-grid">
+        <div class="tape-cell"><p class="tape-number">20%</p><p class="tape-label">Minimum coverage of top holdings</p></div>
+        <div class="tape-cell"><p class="tape-number">≈1 min</p><p class="tape-label">Quote refresh while trading</p></div>
+        <div class="tape-cell"><p class="tape-number">4 Q</p><p class="tape-label">Quarterly reports to browse</p></div>
+        <div class="tape-cell"><p class="tape-number">3</p><p class="tape-label">Funds compared at most</p></div>
+        <div class="tape-cell"><p class="tape-number">0</p><p class="tape-label">Accounts and uploads</p></div>
+      </div>
+    </section>
+
+    <section class="chapter wrap" id="features" aria-labelledby="features-title">
+      <div class="chapter-head" data-reveal>
+        <p class="index">01</p>
+        <h2 id="features-title">Today's number, first.</h2>
+        <p class="chapter-note">The menu bar shows one number: today's return on holdings, or the average move of your watchlist. Click it for the panel with groups, indices and every fund.</p>
+      </div>
+      <div class="split">
+        <div class="specs" data-reveal>
+          <div class="spec-row">
+            <span class="spec-index">01</span>
+            <div><h3>Menu bar reading</h3><p>Holdings return, watchlist average, or just the icon.</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">02</span>
+            <div><h3>Panel groups</h3><p>Holdings and watchlist kept apart; index rows can be hidden.</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">03</span>
+            <div><h3>Global shortcut</h3><p>Once enabled in settings, <code>⌃⌥F</code> opens or hides the panel from any app.</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">04</span>
+            <div><h3>Intraday estimate</h3><p>Refreshes about once a minute during trading hours and switches to the published NAV afterwards.</p></div>
+          </div>
+        </div>
+        <figure class="figure panel-figure" data-reveal>
+          <button class="zoom" type="button" data-zoom aria-label="Enlarge the menu bar panel screenshot">
+            <span class="shot-wrap"><img src="../assets/panel-dark.webp" width="640" height="678" loading="lazy" decoding="async" alt="FundBar dark menu bar panel with sample returns and four funds."></span>
+          </button>
+          <figcaption class="figure-caption"><span>FIG.02 — Menu bar panel</span><span>Dark appearance, sample data</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter wrap" id="fund" aria-labelledby="fund-title">
+      <div class="chapter-head" data-reveal>
+        <p class="index">02</p>
+        <h2 id="fund-title">Open one fund, see all of it.</h2>
+        <p class="chapter-note">Chart, holdings, sectors, top stocks and every trade, all in the same window.</p>
+      </div>
+      <div class="split">
+        <div class="specs" data-reveal>
+          <div class="spec-row">
+            <span class="spec-index">01</span>
+            <div><h3>NAV chart</h3><p>One month to inception; max drawdown, annualised volatility and return; overlay up to three funds.</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">02</span>
+            <div><h3>Buy markers</h3><p>Recorded buys are marked on the chart; several buys on the same NAV date are merged.</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">03</span>
+            <div><h3>Drawdown recovery</h3><p>Drawdown and recovery shaded separately, with progress, distance to the peak and days to recover.</p></div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-index">04</span>
+            <div><h3>Trade log</h3><p>Buys, sells, cash dividends and reinvestment; shares, cost and realised gain calculated for you.</p></div>
+          </div>
+          <p class="specs-note">For funds that changed manager in the last three years, start the chart at the current manager's first day.</p>
+        </div>
+
+        <figure class="figure" data-reveal>
+          <button class="zoom" type="button" data-zoom aria-label="Enlarge the fund detail screenshot">
+            <img src="../assets/fund-dark.webp" width="2160" height="1680" loading="lazy" decoding="async" alt="FundBar dark fund detail window: NAV chart since inception, risk metrics, sector allocation and top holdings, sample data.">
+          </button>
+          <figcaption class="figure-caption"><span>FIG.03 — Fund detail</span><span>Dark appearance, sample holdings</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter wrap" id="portfolio" aria-labelledby="portfolio-title">
+      <div class="chapter-head" data-reveal>
+        <p class="index">03</p>
+        <h2 id="portfolio-title">See the funds together.</h2>
+        <p class="chapter-note">Portfolio look-through follows quarterly top holdings into sectors and single stocks, weighted by holding value, so you can see where the money sits and what the funds share.</p>
+      </div>
+      <figure class="figure" data-reveal>
+        <button class="zoom" type="button" data-zoom aria-label="Enlarge the portfolio look-through screenshot">
+          <img src="../assets/portfolio-dark.webp" width="2160" height="1920" loading="lazy" decoding="async" alt="Portfolio look-through: asset mix, sector allocation and top holding overlap, sample data.">
+        </button>
+        <figcaption class="figure-caption"><span>FIG.04 — Portfolio look-through</span><span>Sample holdings</span></figcaption>
+      </figure>
+      <div class="mini-specs" data-reveal>
+        <div class="mini-spec"><h3>Asset mix</h3><p>Share of equities, bonds and cash.</p></div>
+        <div class="mini-spec"><h3>Sector mix</h3><p>Weighted by holding value, not a simple average.</p></div>
+        <div class="mini-spec"><h3>Top holding look-through</h3><p>Which funds hold the same stock, and how much of the portfolio it makes up.</p></div>
+        <div class="mini-spec"><h3>Overlap hints</h3><p>Stocks that several of your funds hold in their top ten.</p></div>
+      </div>
+      <div class="pair">
+        <figure class="figure" data-reveal>
+          <button class="zoom" type="button" data-zoom aria-label="Enlarge the drawdown recovery screenshot">
+            <img src="../assets/recovery-dark.webp" width="2160" height="1680" loading="lazy" decoding="async" alt="Drawdown recovery view: drawdown and recovery shaded separately, with progress and days marked.">
+          </button>
+          <figcaption class="figure-caption"><span>FIG.05 — Drawdown recovery</span><span>Drawdown, recovery and days</span></figcaption>
+        </figure>
+        <figure class="figure" data-reveal>
+          <button class="zoom" type="button" data-zoom aria-label="Enlarge the fund comparison screenshot">
+            <img src="../assets/compare-dark.webp" width="2160" height="1680" loading="lazy" decoding="async" alt="NAV comparison of three funds, sample data.">
+          </button>
+          <figcaption class="figure-caption"><span>FIG.06 — Fund comparison</span><span>Up to three funds, same window</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter aside wrap" id="data" aria-labelledby="data-title">
+      <div class="chapter-head" data-reveal>
+        <p class="index">04</p>
+        <h2 id="data-title">Estimates have limits, stated up front.</h2>
+        <p class="chapter-note">An intraday estimate is not the NAV. The method, coverage and refresh cadence are documented in the app and on this page.</p>
+      </div>
+      <div class="aside-body" data-reveal>
+        <dl class="spec-table">
+          <div><dt>Estimate</dt><dd>Top ten holdings from the latest quarterly report × latest quotes, scaled by the fund's equity position.</dd></div>
+          <div><dt>Coverage</dt><dd>When those holdings cover less than 20% of the fund's NAV, only the published NAV is shown.</dd></div>
+          <div><dt>Refresh</dt><dd>About once a minute while trading; about every 15 minutes otherwise; no trading-hours refresh on weekends and market holidays.</dd></div>
+          <div><dt>NAV</dt><dd>Switches over once the fund company publishes it; the gap between estimate and NAV is recorded.</dd></div>
+          <div><dt>Returns</dt><dd>Dividends adjusted forward; on dividend and split dates the published change is used.</dd></div>
+          <div><dt>Data</dt><dd>Eastmoney / Tiantian Fund (fund profiles and NAV), Tencent Finance (stock quotes).</dd></div>
+          <div><dt>Storage</dt><dd>Watchlist, holdings and trade log stay on your Mac, with backup and CSV export.</dd></div>
+        </dl>
+        <p class="aside-note">Intraday estimates are for reference only; the official NAV from the fund company is authoritative. Nothing here is investment advice.</p>
+        <p class="aside-link"><a class="text-link" href="https://github.com/Alickx/fundbar/blob/main/docs/DATA.md">Full data and method notes <span aria-hidden="true">↗</span></a></p>
+      </div>
+    </section>
+
+    <section class="chapter aside boundary wrap" id="boundary" aria-labelledby="boundary-title">
+      <div>
+        <div class="chapter-head" data-reveal>
+          <p class="index">05</p>
+          <h2 id="boundary-title">What it doesn't do.</h2>
+          <p class="chapter-note">No account, no cloud sync, no community, no feed.</p>
+        </div>
+        <ul class="boundary-list" data-reveal>
+          <li>No registration, no holdings uploaded.</li>
+          <li>No trading, no broker connection.</li>
+          <li>No predictions, just public data calculated clearly.</li>
+          <li>No ads, no paywall.</li>
+        </ul>
+      </div>
+      <div class="native" data-reveal>
+        <h3>Why native</h3>
+        <p>Built with Go and MyGo, always sitting in the menu bar; universal binary so Apple Silicon and Intel share one download. Updates come from GitHub and are verified before install.</p>
+        <p class="native-links">
+          <a class="text-link" href="https://github.com/Alickx/fundbar">Source and build notes <span aria-hidden="true">↗</span></a>
+          <span class="chip">GO + MYGO</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="chapter aside wrap" id="faq" aria-labelledby="faq-title">
+      <div class="chapter-head" data-reveal>
+        <p class="index">06</p>
+        <h2 id="faq-title">You might be wondering.</h2>
+        <p class="chapter-note">Common questions about data, installation and privacy.</p>
+      </div>
+      <div class="aside-body" data-reveal>
+        <div class="faq">
+          <details>
+            <summary>Why does the estimate differ from the NAV published in the evening?</summary>
+            <p>The estimate only covers the top ten holdings from the latest quarterly report, scaled by the equity position. Rebalancing since that report, the bond and cash portion, and currency moves all create a gap.</p>
+          </details>
+          <details>
+            <summary>Are my holdings uploaded?</summary>
+            <p>No. Watchlist, holdings and trade log are stored in <code>~/Library/Application Support/FundBar/</code>; only quote requests reach public endpoints.</p>
+          </details>
+          <details>
+            <summary>Does it cost anything or need an account?</summary>
+            <p>No. The project is MIT licensed, so download and go.</p>
+          </details>
+          <details>
+            <summary>Is there a Windows or iPhone version?</summary>
+            <p>macOS only for now; one universal build covers both Apple Silicon and Intel Macs.</p>
+          </details>
+          <details>
+            <summary>How do updates work?</summary>
+            <p>The app checks for new versions and asks you to restart after downloading; you can also download manually from GitHub Releases.</p>
+          </details>
+          <details>
+            <summary>What if macOS blocks the first launch?</summary>
+            <p>Default builds use an ad-hoc signature and are not notarised. Once you have confirmed the download comes from this repository, run the command below and open the app again.</p>
+          </details>
+        </div>
+        <p class="aside-link"><a class="text-link" href="https://github.com/Alickx/fundbar/issues">Still stuck? Open an issue on GitHub <span aria-hidden="true">↗</span></a></p>
+      </div>
+    </section>
+
+    <section class="download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="download-inner">
+          <div class="download-lead" data-reveal>
+            <p class="index">07 / DOWNLOAD</p>
+            <h2 id="download-title">Download FundBar.</h2>
+            <p class="download-note">One universal build for both Apple Silicon and Intel Macs.</p>
+            <div class="actions">
+              <a class="button button-primary button-large" href="https://github.com/Alickx/fundbar/releases/latest">Download for macOS <span aria-hidden="true">↓</span></a>
+              <a class="button" href="https://github.com/Alickx/fundbar">View source <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="download-side" data-reveal>
+            <ol class="steps">
+              <li><span class="step-index">01</span><span>Download the .dmg</span></li>
+              <li><span class="step-index">02</span><span>Drag it into Applications</span></li>
+              <li><span class="step-index">03</span><span>Find FundBar in the menu bar</span></li>
+            </ol>
+            <details class="quarantine">
+              <summary>Blocked by macOS on first launch?</summary>
+              <p>Default builds use an ad-hoc signature and are not notarised by Apple. Once you have confirmed the download comes from this repository, run this in Terminal:</p>
+              <div class="command">
+                <code>xattr -dr com.apple.quarantine /Applications/FundBar.app</code>
+                <button class="copy" type="button" data-copy="xattr -dr com.apple.quarantine /Applications/FundBar.app">Copy</button>
+                <span class="sr-only" role="status" aria-live="polite"></span>
+              </div>
+              <p>This is only needed for a manual first install; in-app updates do not carry the quarantine flag.</p>
+            </details>
+          </div>
+        </div>
+        <div class="download-base">
+          <p><a href="https://opensource.org/license/mit">MIT License</a> · <a href="https://github.com/Alickx/fundbar">Source on GitHub</a> · updates ship from GitHub</p>
+          <p>Screenshots use cached quotes and sample holdings; the intraday estimate is not the official NAV.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="#top">FundBar</a>
+          <p>Open source · MIT</p>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">Product</p>
+          <ul>
+            <li><a href="#features">Overview</a></li>
+            <li><a href="#fund">One fund</a></li>
+            <li><a href="#portfolio">Portfolio</a></li>
+            <li><a href="#data">Data notes</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">Project</p>
+          <ul>
+            <li><a href="https://github.com/Alickx/fundbar">GitHub</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/releases">Releases</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">Issues</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">About</p>
+          <ul>
+            <li><a href="https://opensource.org/license/mit">MIT License</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/blob/main/docs/DEVELOPMENT.md">Development guide</a></li>
+            <li><a href="https://github.com/Alickx/fundbar/issues">Report a problem</a></li>
+            <li><a href="https://alickx.dev/en/">Alickx.dev</a></li>
+            <li><a href="../" hreflang="zh-CN" lang="zh-CN">中文</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-base">
+        <p>© 2026 FundBar contributors · Built with Go &amp; MyGo</p>
+        <p><a href="#top">Back to top ↑</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="lightbox" class="lightbox" aria-labelledby="lightbox-caption">
+    <button class="lightbox-close" type="button" aria-label="Close">Close</button>
+    <img src="../assets/icon.png" alt="" width="128" height="128" decoding="async">
+    <p id="lightbox-caption"></p>
+  </dialog>
+</body>
+</html>

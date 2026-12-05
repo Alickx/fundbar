@@ -1,4 +1,6 @@
 (() => {
+  // The site ships in Chinese and English; runtime labels follow <html lang>.
+  const en = (document.documentElement.lang || '').toLowerCase().startsWith('en');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Reveal on scroll-in.
@@ -101,7 +103,7 @@
     const status = button.parentElement.querySelector('[aria-live]');
     const label = button.textContent;
     copyText(button.getAttribute('data-copy')).then((ok) => {
-      button.textContent = ok ? '已复制' : '复制失败';
+      button.textContent = ok ? (en ? 'Copied' : '已复制') : (en ? 'Copy failed' : '复制失败');
       if (status) status.textContent = button.textContent;
       setTimeout(() => {
         button.textContent = label;
