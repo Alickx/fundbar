@@ -12,14 +12,32 @@ import (
 // with the years the user follows the fund.
 const maxEstimateRecords = 60
 
-// EstimateRecord is one day's estimate and, once the fund has published its
-// value for that day, the change it actually made. Actual is a pointer so
-// that a published 0.00% is a finished record, not one still waiting.
+// EstimateRecord holds the displayed estimate and the published change for a
+// quote day. Actual is nil until the published change is known. RawEst is nil
+// on records from before calibration, whose Est is already the raw estimate.
+// Candidates holds the two alternatives computed with the data known that day.
 type EstimateRecord struct {
-	Date   string   `json:"date"`
-	Est    float64  `json:"est"`
-	Cover  float64  `json:"cover"`
-	Actual *float64 `json:"actual,omitempty"`
+	Date       string              `json:"date"`
+	Est        float64             `json:"est"`
+	Cover      float64             `json:"cover"`
+	Actual     *float64            `json:"actual,omitempty"`
+	RawEst     *float64            `json:"raw_est,omitempty"`
+	Candidates *EstimateCandidates `json:"candidates,omitempty"`
+}
+
+// EstimateCandidates holds the predicted percent changes from an additive
+// correction and from scaling the raw estimate.
+type EstimateCandidates struct {
+	OffsetPct float64 `json:"offset_pct"`
+	ScaledPct float64 `json:"scaled_pct"`
+}
+
+// RawPct returns the estimated percent change before calibration.
+func (r EstimateRecord) RawPct() float64 {
+	if r.RawEst != nil {
+		return *r.RawEst
+	}
+	return r.Est
 }
 
 // Estimates is the record of each followed fund's estimates, by fund code,
@@ -63,10 +81,13 @@ func (e Estimates) AddRecord(code string, r EstimateRecord) bool {
 	at := sort.Search(len(recs), func(i int) bool { return recs[i].Date >= r.Date })
 	switch {
 	case at < len(recs) && recs[at].Date == r.Date:
-		if recs[at].Actual != nil {
+		previous := recs[at]
+		if previous.Actual != nil {
 			return false
 		}
-		if recs[at].Est == r.Est && recs[at].Cover == r.Cover {
+		if previous.Est == r.Est && previous.Cover == r.Cover &&
+			sameEstimateField(previous.RawEst, r.RawEst) &&
+			sameEstimateField(previous.Candidates, r.Candidates) {
 			return false
 		}
 		recs[at] = r
@@ -80,6 +101,10 @@ func (e Estimates) AddRecord(code string, r EstimateRecord) bool {
 	}
 	e[code] = recs
 	return true
+}
+
+func sameEstimateField[T comparable](a, b *T) bool {
+	return a == b || (a != nil && b != nil && *a == *b)
 }
 
 // Prune forgets the funds the user no longer follows, and reports whether it

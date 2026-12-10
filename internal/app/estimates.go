@@ -16,12 +16,10 @@ import (
 // quote day's closing prices.
 const estimateFinalAt = 16*60 + 15
 
-// estimateRecord is the record a refresh makes for a fund at at. It reads no
-// clock, so every boundary can be tried with its own moment. A provisional
-// estimate is not recorded: what the app knew after the publication is the
-// only thing that can be compared with it.
+// estimateRecord captures a closing estimate while it is still the value
+// shown for the fund. Its published change will be matched later.
 func estimateRecord(f *Fund, at time.Time) (store.EstimateRecord, bool) {
-	if !f.HasEst || f.QuoteAt.IsZero() {
+	if !f.UsingEstimate() {
 		return store.EstimateRecord{}, false
 	}
 	quote := f.QuoteAt.In(cst)
@@ -33,7 +31,13 @@ func estimateRecord(f *Fund, at time.Time) (store.EstimateRecord, bool) {
 	if !after && !sameEvening {
 		return store.EstimateRecord{}, false
 	}
-	return store.EstimateRecord{Date: day, Est: f.Est.Pct, Cover: f.Est.Cover}, true
+	raw := f.Est.Pct
+	record := store.EstimateRecord{Date: day, Est: f.Est.Pct, Cover: f.Est.Cover, RawEst: &raw}
+	if cal := f.calibration; cal != nil {
+		raw = cal.raw
+		record.Candidates = &cal.candidates
+	}
+	return record, true
 }
 
 // recordEstimates keeps the day's final estimates and drops the funds the
@@ -49,6 +53,7 @@ func (a *App) recordEstimates(at time.Time) bool {
 			changed = true
 		}
 	}
+	a.estimatesDirty = a.estimatesDirty || changed
 	return changed
 }
 
@@ -59,12 +64,24 @@ func (a *App) pruneEstimates() {
 	for _, f := range a.all {
 		keep[f.Code] = true
 	}
-	if !a.estimates.Prune(keep) {
+	if a.estimates.Prune(keep) {
+		a.estimatesDirty = true
+		a.saveEstimates()
+	}
+}
+
+// saveEstimates keeps a failed write pending for the next refresh.
+func (a *App) saveEstimates() {
+	if !a.estimatesDirty {
 		return
 	}
-	if err := store.SaveEstimates(a.dir, a.estimates); err != nil && a.failure == "" {
-		a.failure = "保存估值记录失败：" + err.Error()
+	if err := store.SaveEstimates(a.dir, a.estimates); err != nil {
+		if a.failure == "" {
+			a.failure = "保存估值记录失败：" + err.Error()
+		}
+		return
 	}
+	a.estimatesDirty = false
 }
 
 // fillActuals matches the records still waiting with the fund's published
@@ -92,10 +109,143 @@ func (a *App) fillActuals(f *Fund) bool {
 			continue
 		}
 		actual := model.DayReturn(f.Navs[j-1], f.Navs[j])
+		if math.IsNaN(actual) || math.IsInf(actual, 0) {
+			continue
+		}
 		recs[i].Actual = &actual
 		changed = true
 	}
 	return changed
+}
+
+const (
+	estimateTrainingWindow = 20
+	estimateTrainingMin    = 5
+	estimateValidationDays = 5
+	estimateMaxCorrection  = 0.50 // percentage points
+)
+
+type estimateMethod int
+
+const (
+	estimateRaw estimateMethod = iota
+	estimateOffset
+	estimateScale
+)
+
+type estimateCalibration struct {
+	raw        float64
+	candidates store.EstimateCandidates
+	method     estimateMethod
+}
+
+func (c *estimateCalibration) pct() float64 {
+	switch c.method {
+	case estimateOffset:
+		return c.candidates.OffsetPct
+	case estimateScale:
+		return c.candidates.ScaledPct
+	default:
+		return c.raw
+	}
+}
+
+func (c *estimateCalibration) tip() string {
+	if c == nil {
+		return ""
+	}
+	adjustment := c.pct() - c.raw
+	if adjustment == 0 {
+		return ""
+	}
+	method := "固定偏差修正"
+	if c.method == estimateScale {
+		method = "幅度缩放"
+	}
+	return fmt.Sprintf("原始涨跌幅 %s，%s %+.2f 个百分点。", pct(c.raw), method, adjustment)
+}
+
+// calibrateEstimate uses only settled dates before the quoted market day.
+func calibrateEstimate(raw float64, day string, recs []store.EstimateRecord) *estimateCalibration {
+	settled := make([]store.EstimateRecord, 0, len(recs))
+	for _, r := range recs {
+		if r.Date >= day {
+			break
+		}
+		if r.Actual != nil && r.Date != "" {
+			settled = append(settled, r)
+		}
+	}
+	if len(settled) < estimateTrainingMin {
+		return nil
+	}
+	return &estimateCalibration{
+		raw:        raw,
+		candidates: fitEstimateCandidates(raw, settled),
+		method:     bestEstimateMethod(settled),
+	}
+}
+
+// fitEstimateCandidates fits an additive correction and a regression through
+// zero on the latest settled raw estimates.
+func fitEstimateCandidates(raw float64, settled []store.EstimateRecord) store.EstimateCandidates {
+	settled = settled[max(0, len(settled)-estimateTrainingWindow):]
+	var residual, cross, squared float64
+	for _, r := range settled {
+		x, y := r.RawPct(), *r.Actual
+		residual += y - x
+		cross += x * y
+		squared += x * x
+	}
+	scale := 1.0
+	if squared > 0 {
+		scale = min(1.5, max(0.5, cross/squared))
+	}
+	limit := func(delta float64) float64 {
+		return min(estimateMaxCorrection, max(-estimateMaxCorrection, delta))
+	}
+	return store.EstimateCandidates{
+		OffsetPct: raw + limit(residual/float64(len(settled))),
+		ScaledPct: raw + limit((scale-1)*raw),
+	}
+}
+
+// bestEstimateMethod compares the same five settled days for all methods.
+// New records carry each forecast as it was made. The legacy file only has
+// NAV dates, so replay those forecasts using records with earlier dates.
+func bestEstimateMethod(settled []store.EstimateRecord) estimateMethod {
+	if len(settled) < estimateTrainingMin+estimateValidationDays {
+		return estimateRaw
+	}
+	var rawError, offsetError, scaleError float64
+	days := 0
+	for i := len(settled) - 1; i >= 0 && days < estimateValidationDays; i-- {
+		r := settled[i]
+		raw, actual := r.RawPct(), *r.Actual
+		var candidates store.EstimateCandidates
+		switch {
+		case r.Candidates != nil:
+			candidates = *r.Candidates
+		case r.RawEst == nil && i >= estimateTrainingMin:
+			candidates = fitEstimateCandidates(raw, settled[:i])
+		default:
+			continue
+		}
+		rawError += math.Abs(raw - actual)
+		offsetError += math.Abs(candidates.OffsetPct - actual)
+		scaleError += math.Abs(candidates.ScaledPct - actual)
+		days++
+	}
+	// The days are identical, so comparing sums also ranks the mean errors.
+	const roundoff = 1e-9
+	switch {
+	case days < estimateValidationDays || rawError <= min(offsetError, scaleError)+roundoff:
+		return estimateRaw
+	case offsetError <= scaleError+roundoff:
+		return estimateOffset
+	default:
+		return estimateScale
+	}
 }
 
 // estimateAccuracy says how far the app's estimates have been from the

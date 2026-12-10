@@ -74,8 +74,9 @@ type Fund struct {
 	// History: 0 is the newest, the one the estimate is made of.
 	ReportIdx int
 
-	Est    model.Estimate
-	HasEst bool
+	Est         model.Estimate
+	HasEst      bool
+	calibration *estimateCalibration
 	// QuoteAt is when the stocks of the estimate were last priced.
 	QuoteAt time.Time
 	// Err is why the fund could not be read, if it could not.
@@ -453,9 +454,7 @@ type App struct {
 	notify     func(Note)
 	// estimates is how close the app's estimates have been to the values the
 	// funds published, kept beside the funds as the alert marks are.
-	// estimatesDirty says they hold something the file does not yet: loading
-	// settles open estimates from the cache without writing, and the next
-	// refresh saves them.
+	// estimatesDirty marks record changes waiting to be written.
 	estimates      store.Estimates
 	estimatesDirty bool
 	// alertText is the move threshold as typed, and alertSeeded says it was
@@ -626,6 +625,7 @@ func (a *App) Load() {
 	}
 	a.alertState = *store.LoadAlerts(a.dir)
 	a.estimates = store.LoadEstimates(a.dir)
+	a.estimatesDirty = false
 	a.selCode = map[string]string{}
 	if data.Selected != "" {
 		a.selCode[""] = data.Selected
@@ -660,12 +660,6 @@ func (a *App) Load() {
 		}
 		if snap, ok := store.LoadSnapshot(a.dir, e.Code); ok {
 			a.fill(f, snap)
-			// The cached values can settle an estimate that was still open
-			// when the app last closed. Loading writes no file, as the
-			// screenshot tool relies on: the next refresh saves it.
-			if a.fillActuals(f) {
-				a.estimatesDirty = true
-			}
 		}
 		a.all = append(a.all, f)
 	}
@@ -714,6 +708,11 @@ func (a *App) fill(f *Fund, snap *store.Snapshot) {
 	f.ManagerTerms = snap.Fund.ManagerTerms
 	f.Profiles = snap.Profiles
 	f.Loaded = true
+	// Settle older predictions before using their published changes to
+	// estimate the new day. The refresh saves changes made here or at load.
+	if a.fillActuals(f) {
+		a.estimatesDirty = true
+	}
 	a.estimate(f, snap.Quotes)
 }
 
@@ -729,6 +728,7 @@ func (a *App) estimate(f *Fund, quotes map[string]model.Quote) {
 	if quotes != nil {
 		f.Quotes = quotes
 	}
+	f.calibration = nil
 	f.Est, f.HasEst = model.EstimateFund(f.Holdings, f.Quotes)
 	if f.HasEst {
 		// The holdings are the fund's stocks; bonds and cash do not move with
@@ -741,6 +741,13 @@ func (a *App) estimate(f *Fund, quotes map[string]model.Quote) {
 		f.HasEst = false
 	}
 	f.QuoteAt = latestQuote(f.Quotes, f.Holdings)
+	if f.UsingEstimate() {
+		day := f.QuoteAt.In(cst).Format("2006-01-02")
+		f.calibration = calibrateEstimate(f.Est.Pct, day, a.estimates[f.Code])
+		if f.calibration != nil {
+			f.Est.Pct = f.calibration.pct()
+		}
+	}
 }
 
 // setLowCoverEstimate turns on or off the estimate for thinly disclosed
@@ -951,7 +958,6 @@ func (a *App) refresh() {
 
 		a.win.Update(func() {
 			a.indices = indices
-			changed := false
 			for _, r := range results {
 				f := a.byCode(r.code)
 				if f == nil {
@@ -976,13 +982,8 @@ func (a *App) refresh() {
 				a.fill(f, r.snap)
 				f.Err = ""
 				store.SaveSnapshot(a.dir, f.Code, r.snap)
-				if a.fillActuals(f) {
-					changed = true
-				}
 			}
-			if a.recordEstimates(now()) {
-				changed = true
-			}
+			a.recordEstimates(now())
 			a.busy = false
 			a.updated = time.Now()
 			a.status = ""
@@ -990,12 +991,7 @@ func (a *App) refresh() {
 			if qerr != nil {
 				a.failure = "行情获取失败：" + qerr.Error()
 			}
-			if changed || a.estimatesDirty {
-				a.estimatesDirty = false
-				if err := store.SaveEstimates(a.dir, a.estimates); err != nil && a.failure == "" {
-					a.failure = "保存估值记录失败：" + err.Error()
-				}
-			}
+			a.saveEstimates()
 			a.runAlerts()
 			a.updateTray()
 			a.redrawPanel()

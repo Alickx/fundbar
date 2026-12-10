@@ -43,7 +43,7 @@
         "description": "The estimate formula, the 20% coverage floor, and the five reasons estimates drift from the published NAV.",
         "inLanguage": "en",
         "datePublished": "2026-12-05",
-        "dateModified": "2026-12-05",
+        "dateModified": "2026-12-10",
         "mainEntityOfPage": "https://fundbar.alickx.dev/en/guides/estimate/",
         "image": "https://fundbar.alickx.dev/assets/social.jpg",
         "author": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
@@ -135,8 +135,8 @@
     <header class="article-head">
       <p class="index">GUIDE / 01</p>
       <h1>How intraday fund estimates work</h1>
-      <p class="article-lede">Estimate = the top ten holdings from the latest quarterly report × live quotes, scaled by the fund's equity position. It only covers part of the portfolio, so it will always drift. The official NAV still comes from the fund company after the close.</p>
-      <p class="article-meta">Updated 2026-12-05 · FundBar for macOS</p>
+      <p class="article-lede">FundBar estimates the move using live quotes for the top ten holdings from the latest quarterly report and the fund's equity allocation. Once enough NAV history has been matched, it can calibrate each fund's estimates using its recent errors.</p>
+      <p class="article-meta">Updated 2026-12-10 · FundBar for macOS</p>
     </header>
 
     <div class="article-body">
@@ -145,8 +145,8 @@
       </div>
 
       <h2 id="formula">The formula</h2>
-      <p><code>Estimated change ≈ Σ (holding's daily move × its weight in NAV) ÷ equity position</code></p>
-      <p>A simplified example: a fund holds 80% equities, its top ten holdings are 55% of NAV, and those stocks average +2% today. The estimated NAV move is roughly <strong>55% × 2% ÷ 80% ≈ 1.4%</strong>. The remaining 45% of the portfolio — other stocks, bonds, cash — is unknown, and that is the error term.</p>
+      <p><code>Raw estimate = Σ (holding's daily move × its weight in NAV) ÷ Σ (weights in NAV) × equity allocation</code></p>
+      <p>If the quoted holdings rise 2% on a weighted basis and the fund holds 80% equities, the raw estimate is <strong>2% × 80% = 1.6%</strong>. A historical correction of +0.20 percentage points gives a displayed estimate of <strong>+1.80%</strong>.</p>
 
       <h2 id="coverage">The 20% coverage floor</h2>
       <p>When the top ten holdings cover less than <strong>20%</strong> of NAV, the estimate becomes too noisy to be useful. FundBar then shows only the published NAV: refusing to guess beats guessing badly.</p>
@@ -165,6 +165,7 @@
         <li><strong>Below 20% coverage</strong> it shows the published NAV instead of a falsely precise number.</li>
         <li><strong>Refresh:</strong> about once a minute while trading, about every 15 minutes otherwise.</li>
         <li><strong>Switches to the NAV</strong> once released, and records the day's estimate-versus-NAV gap so you can judge how accurate the estimate is for that fund.</li>
+        <li><strong>Calibrates each fund automatically</strong> by comparing recent errors for the raw estimate, a fixed correction, and a scaling factor. With enough validation history, a lower-error correction can adjust the estimate by up to 0.50 percentage points.</li>
         <li><strong>Returns are dividend-adjusted</strong>; on distribution and split dates the published change is used.</li>
       </ul>
 

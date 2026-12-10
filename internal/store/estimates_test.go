@@ -16,7 +16,8 @@ func TestEstimatesRoundTrip(t *testing.T) {
 	want := Estimates{
 		"007760": {
 			{Date: "2026-11-10", Est: 0.42, Cover: 63.4},
-			{Date: "2026-11-11", Est: -0.31, Cover: 63.1, Actual: &zero},
+			{Date: "2026-11-11", Est: -0.31, Cover: 63.1, Actual: &zero, RawEst: &zero,
+				Candidates: &EstimateCandidates{OffsetPct: -0.31, ScaledPct: 0}},
 		},
 	}
 	if err := SaveEstimates(dir, want); err != nil {
@@ -30,10 +31,17 @@ func TestEstimatesRoundTrip(t *testing.T) {
 	if first.Date != "2026-11-10" || first.Est != 0.42 || first.Actual != nil {
 		t.Fatalf("open record = %+v", first)
 	}
+	if first.RawPct() != 0.42 || first.RawEst != nil || first.Candidates != nil {
+		t.Fatalf("legacy record = %+v", first)
+	}
 	// A published 0.00% stays a finished record rather than reading blank.
 	second := got["007760"][1]
 	if second.Actual == nil || *second.Actual != 0 {
 		t.Fatalf("a published zero lost its pointer: %+v", second)
+	}
+	if second.RawEst == nil || second.RawPct() != 0 || second.Candidates == nil ||
+		*second.Candidates != (EstimateCandidates{OffsetPct: -0.31, ScaledPct: 0}) {
+		t.Fatalf("forecast values failed to round trip: %+v", second)
 	}
 }
 
@@ -86,6 +94,34 @@ func TestAddRecordKeepsAKnownActual(t *testing.T) {
 	rec := e["007760"][0]
 	if rec.Est != 0.5 || rec.Actual == nil || *rec.Actual != 0 {
 		t.Fatalf("record was overwritten: %+v", rec)
+	}
+}
+
+func TestAddRecordKeepsForecastsCurrentUntilPublication(t *testing.T) {
+	const code = "007760"
+	raw := 0.20
+	r := EstimateRecord{Date: "2026-11-11", Est: 0.40, RawEst: &raw,
+		Candidates: &EstimateCandidates{OffsetPct: 0.40, ScaledPct: 0.22}}
+	e := Estimates{code: {r}}
+	rawAgain, candidatesAgain := raw, *r.Candidates
+	r.RawEst, r.Candidates = &rawAgain, &candidatesAgain
+	if e.AddRecord(code, r) {
+		t.Fatal("the same values should be equal even with distinct pointers")
+	}
+	r.Candidates = &EstimateCandidates{OffsetPct: 0.40, ScaledPct: 0.25}
+	if !e.AddRecord(code, r) || e[code][0].Candidates.ScaledPct != 0.25 {
+		t.Fatal("the revised candidate should be saved even when the displayed estimate is unchanged")
+	}
+	newRaw := 0.25
+	r.RawEst = &newRaw
+	if !e.AddRecord(code, r) || e[code][0].RawPct() != 0.25 {
+		t.Fatal("expected the revised raw estimate to be saved")
+	}
+
+	e[code][0].Actual = &newRaw
+	r.Candidates = nil
+	if e.AddRecord(code, r) || e[code][0].Candidates == nil {
+		t.Fatal("publication should freeze the candidates as well as the displayed estimate")
 	}
 }
 

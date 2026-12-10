@@ -825,9 +825,10 @@ func copyToClipboard(c *ui.Context, what, text string) {
 
 func (a *App) detailTitle(c *ui.Context, t *ui.Theme, f *Fund) {
 	change := f.ChangePct()
+	usingEstimate := f.UsingEstimate()
 	label, color := "已公布净值", t.TextMuted
 	badgeBg := t.Text.Alpha(0.07)
-	if f.UsingEstimate() {
+	if usingEstimate {
 		label, color, badgeBg = "盘中估算", t.Accent, t.Accent.Alpha(0.14)
 	}
 	_, hasNav := f.LastNav()
@@ -879,7 +880,11 @@ func (a *App) detailTitle(c *ui.Context, t *ui.Theme, f *Fund) {
 		})
 		ui.Row(c).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
 			badge := pill(c, label, color, badgeBg)
-			if !f.UsingEstimate() && f.Est.Cover > 0 && f.Est.Cover < minCover {
+			if usingEstimate {
+				if tip := f.calibration.tip(); tip != "" {
+					badge.Tooltip(tip)
+				}
+			} else if f.Est.Cover > 0 && f.Est.Cover < minCover {
 				// The day has an estimate, but too little of the fund is in
 				// the disclosed holdings for it to be shown; say so rather
 				// than leave the published value unexplained.

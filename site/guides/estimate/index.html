@@ -43,7 +43,7 @@
         "description": "盘中估值的计算方式、覆盖率下限，以及估值与净值产生偏差的五个来源。",
         "inLanguage": "zh-CN",
         "datePublished": "2026-12-05",
-        "dateModified": "2026-12-05",
+        "dateModified": "2026-12-10",
         "mainEntityOfPage": "https://fundbar.alickx.dev/guides/estimate/",
         "image": "https://fundbar.alickx.dev/assets/social.jpg",
         "author": { "@type": "Person", "name": "Alickx", "url": "https://alickx.dev/" },
@@ -135,8 +135,8 @@
     <header class="article-head">
       <p class="index">GUIDE / 01</p>
       <h1>基金盘中估值是怎么算的？</h1>
-      <p class="article-lede">估值 = 最新季报的前十大重仓股 × 实时行情，再按股票仓位折算。它只覆盖一部分持仓，所以一定会有偏差；净值以基金公司晚上公布的为准。</p>
-      <p class="article-meta">更新于 2026-12-05 · 适用 macOS 版 FundBar</p>
+      <p class="article-lede">FundBar 用最新季报的前十大重仓股和实时行情计算估值，再按股票仓位折算。历史记录足够时会根据每只基金的近期误差自动校准。</p>
+      <p class="article-meta">更新于 2026-12-10 · 适用 macOS 版 FundBar</p>
     </header>
 
     <div class="article-body">
@@ -145,9 +145,8 @@
       </div>
 
       <h2 id="formula">计算方式</h2>
-      <p>朴素写法是这样：</p>
-      <p><code>估值涨跌幅 ≈ Σ（重仓股当日涨跌幅 × 该股占净值比例）÷ 股票仓位</code></p>
-      <p>举一个简化例子：某基金股票仓位 80%，前十大重仓合计占净值 55%，这些股票当天平均涨 2%，那么估算的净值涨幅约为 <strong>55% × 2% ÷ 80% ≈ 1.4%</strong>。剩下的 45% 持仓（其他股票、债券、现金）按未知处理，这就是误差来源。</p>
+      <p><code>原始估值涨跌幅 = Σ（重仓股当日涨跌幅 × 该股占净值比例）÷ Σ（占净值比例）× 股票仓位</code></p>
+      <p>股票仓位 80% 的基金在重仓股加权平均涨 2% 时，原始估值为 <strong>2% × 80% = 1.6%</strong>。如果历史校准上调 0.20 个百分点，盘中显示 <strong>+1.80%</strong>。</p>
 
       <h2 id="coverage">覆盖率下限：20%</h2>
       <p>当用于估算的前十大重仓股合计占基金净值不足 <strong>20%</strong> 时，估算误差会大到失去意义。这时 FundBar 不显示估值，只显示已公布净值——不猜比猜错更诚实。</p>
@@ -166,6 +165,7 @@
         <li><strong>覆盖率不足 20% 时只显示净值</strong>，不给一个看似精确的数字。</li>
         <li><strong>刷新节奏</strong>：交易时段约 1 分钟，其余时间约 15 分钟，周末与休市日不按交易时段刷新。</li>
         <li><strong>净值公布后自动切换</strong>，并把当日的估值与净值偏差记录下来，方便你回看这个基金的估值准不准。</li>
+        <li><strong>逐只基金自动校准</strong>。用近期净值比较原始估值、固定偏差修正和幅度缩放。验证样本足够且修正误差更小时，单次最多调整 0.50 个百分点。</li>
         <li><strong>收益按前复权计算</strong>，分红、拆分当日按公布涨跌幅处理。</li>
       </ul>
 
