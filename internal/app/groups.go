@@ -202,7 +202,7 @@ func (a *App) DeleteGroup(id string) {
 		}
 		f.Groups = kept
 		if len(kept) == 0 {
-			store.DropSnapshot(a.dir, f.Code)
+			a.dropSnapshot(f.Code)
 			// As Remove does: the rows are set aside, not deleted.
 			store.ShelveLedger(a.dir, f.Code)
 			continue

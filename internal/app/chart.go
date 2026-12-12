@@ -59,10 +59,8 @@ func periodStart(f *Fund, period int) time.Time {
 		// Open at the last value before January 1, so that the first day's
 		// move is part of the year rather than its base.
 		jan1 := time.Date(last.Year(), 1, 1, 0, 0, 0, 0, cst)
-		for i := len(f.Navs) - 1; i >= 0; i-- {
-			if at := parseDay(f.Navs[i].Date); at.Before(jan1) {
-				return at
-			}
+		if first := firstNavFrom(f.Navs, jan1); first > 0 {
+			return parseDay(f.Navs[first-1].Date)
 		}
 		// A fund that started this year has no year-end value to open at, so
 		// its whole history is all there is.
@@ -79,15 +77,20 @@ func windowOf(f *Fund, period int) []model.Nav {
 	return valuesFrom(f, periodStart(f, period))
 }
 
-// valuesFrom is the fund's net asset value from a day on.
+// firstNavFrom searches oldest-first NAVs, returning len(navs) past the last day.
+func firstNavFrom(navs []model.Nav, from time.Time) int {
+	return sort.Search(len(navs), func(index int) bool {
+		return !parseDay(navs[index].Date).Before(from)
+	})
+}
+
+// valuesFrom is a read-only view of the fund's net asset value from a day on.
 func valuesFrom(f *Fund, from time.Time) []model.Nav {
-	var out []model.Nav
-	for _, n := range f.Navs {
-		if !parseDay(n.Date).Before(from) {
-			out = append(out, n)
-		}
+	first := firstNavFrom(f.Navs, from)
+	if first == len(f.Navs) {
+		return nil
 	}
-	return out
+	return f.Navs[first:len(f.Navs):len(f.Navs)]
 }
 
 // chartWindow is the values the chart draws and the day its axis opens at,
@@ -97,8 +100,8 @@ func chartWindow(f *Fund, period int, managerSince time.Time) (navs []model.Nav,
 	if !managerSince.IsZero() {
 		return valuesFrom(f, managerSince), managerSince, false, "现任经理以来"
 	}
-	navs = windowOf(f, period)
 	from = periodStart(f, period)
+	navs = valuesFrom(f, from)
 	partial = len(f.Navs) > 0 && parseDay(f.Navs[0].Date).After(from)
 	label = periods[period].label
 	if partial {

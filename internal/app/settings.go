@@ -1,10 +1,10 @@
 package app
 
 import (
+	"time"
+
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
-
-	"fundbar/internal/store"
 )
 
 // themeIndex is the appearance control's entry for a saved mode: light,
@@ -368,7 +368,7 @@ func (a *App) version() string {
 
 // previewVersion is what a window drawn without a running app shows, as
 // tools/shot draws one; mygo.json holds the version of a build.
-const previewVersion = "0.7.3"
+const previewVersion = "0.7.5"
 
 // openAtLogin starts the app at login, or stops it, as the user asked.
 func (a *App) openAtLogin(on bool) {
@@ -385,8 +385,14 @@ func (a *App) openAtLogin(on bool) {
 
 // clearCache forgets what was read about the funds and asks again.
 func (a *App) clearCache() {
+	a.invalidateRefresh()
 	for _, f := range a.all {
-		store.DropSnapshot(a.dir, f.Code)
+		a.dropSnapshot(f.Code)
+		f.snapshot = nil
+		f.quotesFallback = false
+		f.Profiles, f.History, f.ReportIdx = nil, nil, 0
+		f.Industries, f.ManagerTerms = nil, nil
+		f.QuoteAt, f.calibration = time.Time{}, nil
 		f.Loaded, f.HasEst = false, false
 		f.Holdings, f.Quotes, f.Navs = nil, nil, nil
 	}

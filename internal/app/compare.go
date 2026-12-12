@@ -39,7 +39,7 @@ func compareSeries(start, end time.Time, funds []*Fund) []compareLine {
 			continue
 		}
 		var navs []model.Nav
-		for _, n := range f.Navs {
+		for _, n := range valuesFrom(f, start) {
 			at := parseDay(n.Date)
 			if at.IsZero() || at.Before(start) {
 				continue

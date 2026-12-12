@@ -87,7 +87,10 @@ func main() {
 		win.OnShow(a.CheckUpdateOnActivate)
 
 		quitting := false
-		mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) { quitting = true })
+		mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) {
+			quitting = true
+			a.FlushCache()
+		})
 		win.OnClose(func(e *mygo.CloseEvent) {
 			if quitting {
 				return

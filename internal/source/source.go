@@ -108,7 +108,7 @@ func (c *Client) Fund(ctx context.Context, code string) (*Fund, error) {
 	if !strings.Contains(src, "Data_netWorthTrend") {
 		return nil, errNotFound
 	}
-	f := &Fund{Code: code, Name: jsString(src, "fS_name")}
+	f := &Fund{Code: code, Name: strings.Clone(jsString(src, "fS_name"))}
 	if f.Name == "" {
 		return nil, errNotFound
 	}
@@ -122,6 +122,7 @@ func (c *Client) Fund(ctx context.Context, code string) (*Fund, error) {
 		if err := json.Unmarshal([]byte(raw), &rows); err != nil {
 			return nil, fmt.Errorf("net worth: %w", err)
 		}
+		f.Navs = make([]model.Nav, 0, len(rows)+1)
 		for _, r := range rows {
 			if r.Y <= 0 || r.X <= 0 {
 				continue
@@ -600,7 +601,7 @@ func parseReports(src string) []Report {
 			continue
 		}
 		out = append(out, Report{
-			Label:    quarterRE.FindString(part),
+			Label:    strings.Clone(quarterRE.FindString(part)),
 			Date:     reportDate(part),
 			Holdings: holdings,
 		})
@@ -697,7 +698,7 @@ func parseHoldings(src string) []model.Holding {
 		}
 		out = append(out, model.Holding{
 			Symbol: symbol,
-			Code:   code,
+			Code:   strings.Clone(code),
 			Name:   name,
 			Weight: weight,
 		})
@@ -891,6 +892,7 @@ func parseQuotes(text string, out map[string]model.Quote) {
 		if err1 != nil || err2 != nil || price <= 0 {
 			continue
 		}
+		symbol = strings.Clone(symbol)
 		q := model.Quote{Symbol: symbol, Price: price, Pct: pct}
 		if at := parseQuoteTime(fields[30]); !at.IsZero() {
 			q.At = at

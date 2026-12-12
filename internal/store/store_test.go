@@ -1,11 +1,49 @@
 package store
 
 import (
+	"bytes"
+	"compress/gzip"
+	"encoding/binary"
 	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
 )
+
+func TestCorruptArchives(test *testing.T) {
+	const code = "000001"
+	legacy := []byte(`{"fund":{"Navs":[{"Date":"2026-10-08","Unit":1}]}}`)
+	var valid bytes.Buffer
+	writer := gzip.NewWriter(&valid)
+	if _, err := writer.Write(legacy); err != nil {
+		test.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		test.Fatal(err)
+	}
+	oversize := bytes.Clone(valid.Bytes())
+	binary.LittleEndian.PutUint32(oversize[len(oversize)-4:], 33<<20)
+	corrupt := bytes.Clone(valid.Bytes())
+	corrupt[len(corrupt)-8] ^= 1
+	for name, body := range map[string][]byte{
+		"empty": nil, "magic": valid.Bytes()[:2], "header": valid.Bytes()[:10],
+		"zeros": make([]byte, 32), "oversize": oversize, "json": legacy, "checksum": corrupt,
+	} {
+		test.Run(name, func(test *testing.T) {
+			dir := test.TempDir()
+			path := snapshotPath(dir, code)
+			if err := writeFile(path, legacy); err != nil {
+				test.Fatal(err)
+			}
+			if err := writeFile(path+".gz", body); err != nil {
+				test.Fatal(err)
+			}
+			if _, ok := LoadSnapshot(dir, code); ok {
+				test.Fatal("accepted corrupt archive or silently rolled back to stale data")
+			}
+		})
+	}
+}
 
 func TestFundsKeepAlertsAndTargets(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "funds.json")

@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 	"math"
+	"sort"
 	"time"
 
 	"fundbar/internal/model"
@@ -19,7 +20,7 @@ const estimateFinalAt = 16*60 + 15
 // estimateRecord captures a closing estimate while it is still the value
 // shown for the fund. Its published change will be matched later.
 func estimateRecord(f *Fund, at time.Time) (store.EstimateRecord, bool) {
-	if !f.UsingEstimate() {
+	if f.quotesFallback || !f.UsingEstimate() {
 		return store.EstimateRecord{}, false
 	}
 	quote := f.QuoteAt.In(cst)
@@ -93,17 +94,14 @@ func (a *App) fillActuals(f *Fund) bool {
 	if len(recs) == 0 || len(f.Navs) < 2 {
 		return false
 	}
-	at := make(map[string]int, len(f.Navs))
-	for i, n := range f.Navs {
-		at[n.Date] = i
-	}
 	changed := false
 	for i := range recs {
 		if recs[i].Actual != nil {
 			continue
 		}
-		j, ok := at[recs[i].Date]
-		if !ok || j == 0 {
+		day := recs[i].Date
+		j := sort.Search(len(f.Navs), func(index int) bool { return f.Navs[index].Date > day }) - 1
+		if j < 1 || f.Navs[j].Date != day {
 			// A value can lag its date, as a QDII's does: the record stays
 			// open and is counted if the value ever arrives.
 			continue

@@ -30,9 +30,10 @@ const (
 )
 
 type snapshotInfo struct {
-	Code   string    `json:"code"`
-	At     time.Time `json:"cached_at"`
-	SHA256 string    `json:"sha256"`
+	Code         string    `json:"code"`
+	At           time.Time `json:"cached_at"`
+	SHA256       string    `json:"sha256"`
+	QuotesSHA256 string    `json:"quotes_sha256,omitempty"`
 }
 
 type manifest struct {
@@ -74,7 +75,7 @@ func run() error {
 		return err
 	}
 	if *fixture != "" {
-		if err := copyTree(tmp, *fixture); err != nil {
+		if err := copyFixture(tmp, *fixture, snapshots); err != nil {
 			return err
 		}
 		fmt.Println(*fixture)
@@ -174,22 +175,15 @@ func prepare(src, dst string, codes []string) ([]snapshotInfo, error) {
 	seen := map[string]bool{}
 	data := &store.Data{Period: 1, SidebarWidth: 348, Groups: []store.Group{{ID: "watch", Name: "关注"}}}
 	var snapshots []snapshotInfo
-	if err := os.MkdirAll(filepath.Join(dst, "cache"), 0o755); err != nil {
-		return nil, err
-	}
 	for i, raw := range codes {
 		code := strings.TrimSpace(raw)
 		if !valid.MatchString(code) || seen[code] {
 			return nil, fmt.Errorf("invalid or repeated fund code %q", code)
 		}
 		seen[code] = true
-		body, err := os.ReadFile(filepath.Join(src, "cache", code+".json"))
-		if err != nil {
-			return nil, fmt.Errorf("cached fund %s unavailable; refresh it in FundBar first, or choose available codes with -codes: %w", code, err)
-		}
-		var snap store.Snapshot
-		if err := json.Unmarshal(body, &snap); err != nil {
-			return nil, fmt.Errorf("cached fund %s: %w", code, err)
+		snap, ok := store.LoadSnapshot(src, code)
+		if !ok {
+			return nil, fmt.Errorf("cached fund %s unavailable; refresh it in FundBar first, or choose available codes with -codes", code)
 		}
 		if snap.Fund == nil || snap.Fund.Code != code || len(snap.Fund.Navs) == 0 {
 			return nil, fmt.Errorf("cached fund %s has no matching fund / NAV data", code)
@@ -198,7 +192,18 @@ func prepare(src, dst string, codes []string) ([]snapshotInfo, error) {
 		if last.Unit <= 0 {
 			return nil, fmt.Errorf("cached fund %s has no positive latest NAV", code)
 		}
-		if err := os.WriteFile(filepath.Join(dst, "cache", code+".json"), body, 0o600); err != nil {
+		if err := store.SaveSnapshot(dst, code, snap); err != nil {
+			return nil, err
+		}
+		base := filepath.Join(dst, "cache", code)
+		archive, err := os.ReadFile(base + ".json.gz")
+		if err != nil {
+			return nil, err
+		}
+		info := snapshotInfo{Code: code, At: snap.At, SHA256: hash(archive)}
+		if quotes, err := os.ReadFile(base + ".quotes.json"); err == nil {
+			info.QuotesSHA256 = hash(quotes)
+		} else if !os.IsNotExist(err) {
 			return nil, err
 		}
 		groups := []string{""}
@@ -207,37 +212,38 @@ func prepare(src, dst string, codes []string) ([]snapshotInfo, error) {
 		}
 		data.Funds = append(data.Funds, store.Entry{Code: code, Shares: 1000, Cost: last.Unit, Groups: groups})
 		data.Selected = code
-		snapshots = append(snapshots, snapshotInfo{Code: code, At: snap.At, SHA256: hash(body)})
+		snapshots = append(snapshots, info)
 	}
 	return snapshots, data.Save(filepath.Join(dst, "funds.json"))
 }
 
-// copyTree writes the prepared demo data to dst so other tools can render it.
-func copyTree(src, dst string) error {
-	if err := os.MkdirAll(dst, 0o755); err != nil {
+// copyFixture replaces only selected funds. Missing quotes must not leave an
+// older fixture's prices attached to a new archive.
+func copyFixture(src, dst string, snapshots []snapshotInfo) error {
+	if err := os.MkdirAll(filepath.Join(dst, "cache"), 0o755); err != nil {
 		return err
 	}
-	return filepath.WalkDir(src, func(path string, d os.DirEntry, err error) error {
+	copyFile := func(rel string) error {
+		body, err := os.ReadFile(filepath.Join(src, rel))
 		if err != nil {
 			return err
 		}
-		if d.IsDir() {
-			return nil
-		}
-		rel, err := filepath.Rel(src, path)
-		if err != nil {
+		return os.WriteFile(filepath.Join(dst, rel), body, 0o600)
+	}
+	for _, info := range snapshots {
+		base := filepath.Join("cache", info.Code)
+		if info.QuotesSHA256 != "" {
+			if err := copyFile(base + ".quotes.json"); err != nil {
+				return err
+			}
+		} else if err := os.Remove(filepath.Join(dst, base+".quotes.json")); err != nil && !os.IsNotExist(err) {
 			return err
 		}
-		body, err := os.ReadFile(path)
-		if err != nil {
+		if err := copyFile(base + ".json.gz"); err != nil {
 			return err
 		}
-		target := filepath.Join(dst, rel)
-		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-			return err
-		}
-		return os.WriteFile(target, body, 0o600)
-	})
+	}
+	return copyFile("funds.json")
 }
 
 func render(view func(*ui.Context), w, h int, dark, vibrant bool) *image.RGBA {

@@ -3,13 +3,16 @@
 package store
 
 import (
+	"bytes"
+	"compress/gzip"
+	"encoding/binary"
 	"encoding/json"
-	"errors"
-	"io/fs"
+	"io"
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
+	"sync"
 	"time"
 
 	"fundbar/internal/model"
@@ -160,11 +163,15 @@ func (d *Data) Save(path string) error {
 
 // writeFile writes body to path whole, in place of what was there.
 func writeFile(path string, body []byte) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
 	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, body, 0o644); err != nil {
+	err := os.WriteFile(tmp, body, 0o644)
+	if os.IsNotExist(err) {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		err = os.WriteFile(tmp, body, 0o644)
+	}
+	if err != nil {
 		return err
 	}
 	return os.Rename(tmp, path)
@@ -212,41 +219,148 @@ type Snapshot struct {
 	// which Holdings is the newest. They are kept in memory alone: a cache
 	// file carries none, so the app reads them again when it opens one.
 	Reports []source.Report `json:"-"`
+	// Legacy is set by LoadSnapshot for single-file caches and never persisted.
+	Legacy bool `json:"-"`
 }
 
 func snapshotPath(dir, code string) string {
 	return filepath.Join(dir, "cache", code+".json")
 }
 
+func quotesPath(dir, code string) string {
+	return filepath.Join(dir, "cache", code+".quotes.json")
+}
+
 // LoadSnapshot reads the cache of a fund.
 func LoadSnapshot(dir, code string) (*Snapshot, bool) {
-	body, err := os.ReadFile(snapshotPath(dir, code))
-	if err != nil {
+	path := snapshotPath(dir, code)
+	body, err := loadArchive(path + ".gz")
+	legacy := os.IsNotExist(err)
+	if legacy {
+		body, err = os.ReadFile(path)
+	}
+	s := Snapshot{Legacy: legacy}
+	if err != nil || json.Unmarshal(body, &s) != nil || s.Fund == nil || len(s.Fund.Navs) == 0 {
 		return nil, false
 	}
-	var s Snapshot
-	if json.Unmarshal(body, &s) != nil || s.Fund == nil || len(s.Fund.Navs) == 0 {
-		return nil, false
+	if !legacy {
+		s.Quotes = loadQuotes(quotesPath(dir, code))
 	}
+	s.Quotes = holdingQuotes(s.Holdings, s.Quotes)
 	return &s, true
 }
 
-// SaveSnapshot writes the cache of a fund, in the background's time.
-func SaveSnapshot(dir, code string, s *Snapshot) {
-	body, err := json.Marshal(s)
+func loadArchive(path string) ([]byte, error) {
+	body, err := os.ReadFile(path)
 	if err != nil {
-		return
+		return nil, err
+	}
+	if len(body) < 4 {
+		return nil, io.ErrUnexpectedEOF
+	}
+	reader, err := gzip.NewReader(bytes.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+	defer reader.Close()
+	// ISIZE is the trailer's final uint32. Bound expansion well above a fund's
+	// history, and don't reserve the entire claimed size for a corrupt file.
+	size := binary.LittleEndian.Uint32(body[len(body)-4:])
+	if size > 32<<20 {
+		return nil, gzip.ErrHeader
+	}
+	var decoded bytes.Buffer
+	decoded.Grow(min(int(size), 512<<10) + bytes.MinRead)
+	// Read one byte past ISIZE so gzip reaches EOF and checks the checksum.
+	if _, err := decoded.ReadFrom(io.LimitReader(reader, int64(size)+1)); err != nil {
+		return nil, err
+	}
+	if decoded.Len() != int(size) {
+		return nil, gzip.ErrChecksum
+	}
+	return decoded.Bytes(), nil
+}
+
+func loadQuotes(path string) map[string]model.Quote {
+	var quotes map[string]model.Quote
+	body, err := os.ReadFile(path)
+	if err != nil || json.Unmarshal(body, &quotes) != nil {
+		return nil
+	}
+	return quotes
+}
+
+func holdingQuotes(holdings []model.Holding, quotes map[string]model.Quote) map[string]model.Quote {
+	if len(quotes) == 0 {
+		return nil
+	}
+	local := make(map[string]model.Quote, len(holdings))
+	for _, holding := range holdings {
+		if quote, ok := quotes[holding.Symbol]; ok {
+			local[holding.Symbol] = quote
+		}
+	}
+	return local
+}
+
+func SaveQuotes(dir, code string, s *Snapshot) error {
+	path := quotesPath(dir, code)
+	local := holdingQuotes(s.Holdings, s.Quotes)
+	if len(local) == 0 {
+		if err := os.Remove(path); !os.IsNotExist(err) {
+			return err
+		}
+		return nil
+	}
+	body, err := json.Marshal(local)
+	if err != nil {
+		return err
+	}
+	return writeFile(path, body)
+}
+
+var snapshotEncoders = sync.Pool{New: func() any {
+	writer, _ := gzip.NewWriterLevel(io.Discard, gzip.BestSpeed)
+	return writer
+}}
+
+// SaveSnapshot writes quotes first so a failed migration leaves the legacy
+// file authoritative until the new archive is in place.
+func SaveSnapshot(dir, code string, s *Snapshot) error {
+	if err := SaveQuotes(dir, code, s); err != nil {
+		return err
+	}
+	return SaveArchive(dir, code, s)
+}
+
+func SaveArchive(dir, code string, s *Snapshot) error {
+	local := *s
+	local.Quotes = nil
+	var body bytes.Buffer
+	writer := snapshotEncoders.Get().(*gzip.Writer)
+	writer.Reset(&body)
+	err := json.NewEncoder(writer).Encode(&local)
+	closeErr := writer.Close()
+	writer.Reset(io.Discard)
+	snapshotEncoders.Put(writer)
+	if err != nil {
+		return err
+	}
+	if closeErr != nil {
+		return closeErr
 	}
 	path := snapshotPath(dir, code)
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return
+	if err := writeFile(path+".gz", body.Bytes()); err != nil {
+		return err
 	}
-	if err := os.WriteFile(path, body, 0o644); err != nil && !errors.Is(err, fs.ErrPermission) {
-		return
-	}
+	_ = os.Remove(path)
+	return nil
 }
 
 // DropSnapshot forgets a fund's cache.
 func DropSnapshot(dir, code string) {
-	_ = os.Remove(snapshotPath(dir, code))
+	path := snapshotPath(dir, code)
+	_ = os.Remove(path)
+	_ = os.Remove(path + ".gz")
+	_ = os.Remove(quotesPath(dir, code))
 }

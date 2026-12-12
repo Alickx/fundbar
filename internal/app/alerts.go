@@ -141,7 +141,7 @@ func evaluateMove(cfg AlertConfig, prev, next *store.AlertState, funds []*Fund, 
 // estimateToday reports that the estimate is today's: the fund shows its
 // estimate, and the prices behind it are of the day in the market's zone.
 func estimateToday(f *Fund, day string) bool {
-	return f.UsingEstimate() && !f.QuoteAt.IsZero() &&
+	return !f.quotesFallback && f.UsingEstimate() && !f.QuoteAt.IsZero() &&
 		f.QuoteAt.In(cst).Format("2006-01-02") == day
 }
 
@@ -233,6 +233,12 @@ func evaluateTargets(prev, next *store.AlertState, funds []*Fund, day string) []
 			continue
 		}
 		mark := prev.Targets[f.Code]
+		if f.quotesFallback && f.UsingEstimate() {
+			if mark != (store.TargetMark{}) {
+				marks[f.Code] = mark
+			}
+			continue
+		}
 		// The lines watch the shares held now, not what sales already took: a
 		// realised gain must not announce a position that is now losing.
 		change := f.HoldingPct()

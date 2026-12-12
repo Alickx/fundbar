@@ -80,8 +80,11 @@ type Fund struct {
 	// QuoteAt is when the stocks of the estimate were last priced.
 	QuoteAt time.Time
 	// Err is why the fund could not be read, if it could not.
-	Err    string
-	Loaded bool
+	Err      string
+	Loaded   bool
+	snapshot *store.Snapshot
+	// quotesFallback keeps the last prices visible without recording or alerting on them.
+	quotesFallback bool
 }
 
 // shownReport is the report the holdings card lists, when it is not the
@@ -465,10 +468,15 @@ type App struct {
 	// permission, which the settings window shows.
 	alertErr string
 
-	busy    bool
-	updated time.Time
-	status  string
-	failure string
+	// Only the UI thread changes refreshID and busy, together on invalidation.
+	busy       bool
+	refreshID  uint64
+	cacheMu    sync.Mutex
+	cacheDone  chan struct{}
+	cacheRetry map[string]bool
+	updated    time.Time
+	status     string
+	failure    string
 
 	// upd is the newer version the app found and what it does with it, which
 	// the strip under the summary shows; up downloads it. They change on the
@@ -611,9 +619,17 @@ func (a *App) setAsideUnreadable() {
 	}
 }
 
+// invalidateRefresh lets a new request start while discarding late results.
+func (a *App) invalidateRefresh() {
+	a.refreshID++
+	a.busy = false
+}
+
 // Load reads the funds the user follows and the cache of what was read
 // about them, without asking the network.
 func (a *App) Load() {
+	a.FlushCache()
+	a.invalidateRefresh()
 	a.all = nil
 	a.funds = nil
 	a.sel = -1
@@ -691,6 +707,9 @@ func (a *App) Load() {
 }
 
 func (a *App) fill(f *Fund, snap *store.Snapshot) {
+	cached := *snap
+	cached.Reports, cached.Quotes = nil, nil
+	f.snapshot = &cached
 	f.Name = snap.Fund.Name
 	f.Navs = snap.Fund.Navs
 	f.StockPosition = snap.Fund.StockPosition
@@ -878,41 +897,31 @@ func (a *App) refresh() {
 		return
 	}
 	a.busy = true
-	codes := make([]string, 0, len(a.all))
-	// history marks the funds whose quarterly holdings are not in memory
-	// yet, which the cache alone cannot give.
-	history := make(map[string]bool, len(a.all))
-	cached := make(map[string]*store.Snapshot, len(a.all))
-	for _, f := range a.all {
-		codes = append(codes, f.Code)
-		if len(f.History) == 0 {
-			history[f.Code] = true
-		}
-		if snap, ok := store.LoadSnapshot(a.dir, f.Code); ok {
-			cached[f.Code] = snap
-		}
+	refreshID := a.refreshID
+	type result struct {
+		fund         *Fund
+		code         string
+		cached, snap *store.Snapshot
+		wantHistory  bool
+	}
+	results := make([]result, len(a.all))
+	for index, fund := range a.all {
+		results[index] = result{fund: fund, code: fund.Code, cached: fund.snapshot, wantHistory: len(fund.History) == 0}
 	}
 	go func() {
-		type result struct {
-			code string
-			snap *store.Snapshot
-			err  error
-		}
 		ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 		defer cancel()
 
-		results := make([]result, len(codes))
 		var wg sync.WaitGroup
 		slots := make(chan struct{}, 3)
-		for i, code := range codes {
+		for index := range results {
+			slots <- struct{}{}
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
-				slots <- struct{}{}
 				defer func() { <-slots }()
-				r := result{code: code}
-				r.snap = a.readFund(ctx, code, cached[code], history[code])
-				results[i] = r
+				item := &results[index]
+				item.snap = a.readFund(ctx, item.code, item.cached, item.wantHistory)
 			}()
 		}
 		wg.Wait()
@@ -950,6 +959,7 @@ func (a *App) refresh() {
 		}
 		quotes, profiles, qerr := a.priceAndProfile(ctx, symbols, profileSymbols)
 		indices := splitIndices(quotes)
+		input := cacheInput{quotes: quotes, profiles: profiles, quotesFailed: qerr != nil}
 		if qerr != nil {
 			// A failed request leaves no row, as a preview shows no row
 			// before the first refresh.
@@ -957,32 +967,28 @@ func (a *App) refresh() {
 		}
 
 		a.win.Update(func() {
+			if refreshID != a.refreshID {
+				return
+			}
 			a.indices = indices
+			current := make(map[*Fund]bool, len(a.all))
+			for _, fund := range a.all {
+				current[fund] = true
+			}
+			batch := make([]cacheUpdate, 0, len(results))
 			for _, r := range results {
-				f := a.byCode(r.code)
-				if f == nil {
+				f := r.fund
+				if !current[f] {
 					continue
 				}
 				if r.snap == nil {
 					f.Err = "读取失败，请稍后重试"
 					continue
 				}
-				r.snap.Quotes = quotes
-				if len(profiles) > 0 {
-					if r.snap.Profiles == nil {
-						r.snap.Profiles = make(map[string]model.StockProfile, len(profiles))
-					}
-					for symbol, profile := range profiles {
-						r.snap.Profiles[symbol] = profile
-					}
-				}
-				if len(r.snap.Profiles) == 0 {
-					r.snap.Profiles = cachedProfiles(cached[r.code])
-				}
-				a.fill(f, r.snap)
+				batch = append(batch, a.applySnapshot(f, r.snap, input))
 				f.Err = ""
-				store.SaveSnapshot(a.dir, f.Code, r.snap)
 			}
+			a.queueCache(batch)
 			a.recordEstimates(now())
 			a.busy = false
 			a.updated = time.Now()
@@ -1008,12 +1014,13 @@ func (a *App) readFund(ctx context.Context, code string, cached *store.Snapshot,
 		}
 		// The history is kept in memory alone, so a cache opened without it
 		// asks the holdings page once more.
-		snap := *cached
 		if reports, err := a.src.Holdings(ctx, code); err == nil && len(reports) > 0 {
+			snap := *cached
 			snap.Reports = reports
 			snap.Holdings, snap.Report = reports[0].Holdings, reports[0].Date
+			return &snap
 		}
-		return &snap
+		return cached
 	}
 	fund, err := a.src.Fund(ctx, code)
 	if err != nil {
@@ -1224,7 +1231,7 @@ func (a *App) Remove(i int) {
 	if f == nil {
 		return
 	}
-	store.DropSnapshot(a.dir, f.Code)
+	a.dropSnapshot(f.Code)
 	// The transactions are the one thing here the network cannot give back:
 	// they are set aside rather than deleted, so that a fund removed by
 	// mistake can have them put back by hand.

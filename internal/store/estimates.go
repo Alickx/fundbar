@@ -63,7 +63,7 @@ func LoadEstimates(dir string) Estimates {
 
 // SaveEstimates writes the estimate record.
 func SaveEstimates(dir string, e Estimates) error {
-	body, err := json.MarshalIndent(e, "", "  ")
+	body, err := json.Marshal(e)
 	if err != nil {
 		return err
 	}
