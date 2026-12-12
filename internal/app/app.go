@@ -1491,8 +1491,12 @@ func trayModeName(i int) string {
 	return trayModes[i]
 }
 
-// window title text of the menu bar item, kept as wide as it can be so that
-// the icon does not move as the numbers change.
+// trayTitle is the text of the menu bar item, kept as wide as it can be so
+// that the icon does not move as the numbers change.
+//
+// The width is held by figure spaces at the end of the number, not before
+// it: a reserved width before the number would open a gap between the icon
+// and the figure, while trailing blanks read as part of the bar.
 func (a *App) trayTitle() string {
 	s := a.Summary()
 	if len(a.all) == 0 || len(a.inGroup(holdingGroup)) == 0 {
@@ -1569,12 +1573,13 @@ func (a *App) updateTray() {
 }
 
 // padFigures pads text with figure spaces, which are as wide as a digit, so
-// that the menu bar item keeps its width as the number changes.
+// that the menu bar item keeps its width as the number changes. The spaces
+// go after the text, where they leave no gap next to the icon.
 func padFigures(s string, n int) string {
 	if len([]rune(s)) >= n {
 		return s
 	}
-	return strings.Repeat("\u2007", n-len([]rune(s))) + s
+	return s + strings.Repeat("\u2007", n-len([]rune(s)))
 }
 
 // money writes an amount with thousands separators and two decimals.

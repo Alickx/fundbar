@@ -384,8 +384,9 @@ func TestMoneyAndPadding(t *testing.T) {
 	if got := pct(-1.234); got != "-1.23%" {
 		t.Fatalf("pct = %q", got)
 	}
-	// Figure spaces keep the menu bar item's width steady.
-	if got := padFigures("+9.00", 7); len([]rune(got)) != 7 || []rune(got)[0] != '\u2007' {
+	// Figure spaces keep the menu bar item's width steady, and go after the
+	// number so that they leave no gap next to the icon.
+	if got := padFigures("+9.00", 7); got != "+9.00\u2007\u2007" || len([]rune(got)) != 7 {
 		t.Fatalf("padFigures = %q", got)
 	}
 	if got := padFigures("+1234.56", 7); got != "+1234.56" {
