@@ -368,7 +368,7 @@ func (a *App) version() string {
 
 // previewVersion is what a window drawn without a running app shows, as
 // tools/shot draws one; mygo.json holds the version of a build.
-const previewVersion = "0.7.5"
+const previewVersion = "0.7.6"
 
 // openAtLogin starts the app at login, or stops it, as the user asked.
 func (a *App) openAtLogin(on bool) {

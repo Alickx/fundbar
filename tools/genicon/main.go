@@ -25,19 +25,22 @@ func main() {
 // trayIcon writes the menu bar icon: black on transparent, so that macOS
 // tints it to the menu bar.
 func trayIcon() error {
-	const size = 36
-	img := image.NewNRGBA(image.Rect(0, 0, size, size))
+	const barWidth, stride = 4, 8
+	heights := [...]int{8, 14, 20, 27}
+	width := (len(heights)-1)*stride + barWidth
+	img := image.NewNRGBA(image.Rect(0, 0, width, 36))
 	ink := color.NRGBA{0, 0, 0, 255}
 	base := 30
-	for _, b := range []struct{ x, h int }{{5, 8}, {13, 14}, {21, 20}, {29, 27}} {
-		for y := base - b.h; y < base; y++ {
-			for x := b.x; x < b.x+4; x++ {
-				img.Set(x, y, ink)
+	for index, height := range heights {
+		left, top := index*stride, base-height
+		for row := top; row < base; row++ {
+			for column := left; column < left+barWidth; column++ {
+				img.Set(column, row, ink)
 			}
 		}
 		// A rounded top: no corner pixel on the first row.
-		img.Set(b.x, base-b.h, color.NRGBA{})
-		img.Set(b.x+3, base-b.h, color.NRGBA{})
+		img.Set(left, top, color.NRGBA{})
+		img.Set(left+barWidth-1, top, color.NRGBA{})
 	}
 	return write("resources/tray.png", img)
 }

@@ -1498,12 +1498,7 @@ func trayModeName(i int) string {
 	return trayModes[i]
 }
 
-// trayTitle is the text of the menu bar item, kept as wide as it can be so
-// that the icon does not move as the numbers change.
-//
-// The width is held by figure spaces at the end of the number, not before
-// it: a reserved width before the number would open a gap between the icon
-// and the figure, while trailing blanks read as part of the bar.
+// trayTitle reserves room for changing digits to keep the menu bar icon steady.
 func (a *App) trayTitle() string {
 	s := a.Summary()
 	if len(a.all) == 0 || len(a.inGroup(holdingGroup)) == 0 {
@@ -1579,14 +1574,15 @@ func (a *App) updateTray() {
 	a.tray.SetToolTip(a.trayTooltip())
 }
 
-// padFigures pads text with figure spaces, which are as wide as a digit, so
-// that the menu bar item keeps its width as the number changes. The spaces
-// go after the text, where they leave no gap next to the icon.
+// AppKit counts trailing figure spaces when sizing the button but ignores
+// them when centering the title. A zero-width non-joiner keeps the padding
+// inside the centered text without adding any width of its own.
 func padFigures(s string, n int) string {
-	if len([]rune(s)) >= n {
+	missing := n - len([]rune(s))
+	if missing <= 0 {
 		return s
 	}
-	return s + strings.Repeat("\u2007", n-len([]rune(s)))
+	return s + strings.Repeat("\u2007", missing) + "\u200c"
 }
 
 // money writes an amount with thousands separators and two decimals.

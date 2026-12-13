@@ -371,7 +371,7 @@ func TestTradingHoursSkipHolidays(t *testing.T) {
 	}
 }
 
-func TestMoneyAndPadding(t *testing.T) {
+func TestMoney(t *testing.T) {
 	if got := money(1234567.891); got != "1,234,567.89" {
 		t.Fatalf("money = %q", got)
 	}
@@ -384,13 +384,19 @@ func TestMoneyAndPadding(t *testing.T) {
 	if got := pct(-1.234); got != "-1.23%" {
 		t.Fatalf("pct = %q", got)
 	}
-	// Figure spaces keep the menu bar item's width steady, and go after the
-	// number so that they leave no gap next to the icon.
-	if got := padFigures("+9.00", 7); got != "+9.00\u2007\u2007" || len([]rune(got)) != 7 {
-		t.Fatalf("padFigures = %q", got)
-	}
-	if got := padFigures("+1234.56", 7); got != "+1234.56" {
-		t.Fatalf("padFigures = %q", got)
+}
+
+func TestTrayFigurePadding(t *testing.T) {
+	for title, want := range map[string]string{
+		"+9.00":    "+9.00\u2007\u2007\u200c",
+		"-12.34":   "-12.34\u2007\u200c",
+		"+1.23%":   "+1.23%\u2007\u200c",
+		"-123.45":  "-123.45",
+		"+1234.56": "+1234.56",
+	} {
+		if got := padFigures(title, 7); got != want {
+			t.Errorf("padFigures(%q, 7) = %q, want %q", title, got, want)
+		}
 	}
 }
 
