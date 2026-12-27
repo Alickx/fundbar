@@ -640,7 +640,8 @@ func (a *App) main(c *ui.Context, t *ui.Theme) {
 			})
 			return
 		}
-		ui.Scroll(c).Grow(1).Children(func() {
+		ui.Scroll(c).Grow(1).TrackScroll(&a.pageScroll).
+			HandleInput(a.pageScrollInput).Children(func() {
 			ui.Column(c).Padding(18, 24, 24, 24).Gap(12).Children(func() {
 				a.detailTitle(c, t, f)
 				a.stats(c, t, f)

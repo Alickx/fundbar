@@ -898,63 +898,63 @@ func (a *App) txList(c *ui.Context, t *ui.Theme, f *Fund) {
 		txListRows  = 8
 		txRowHeight = 28
 	)
-	ui.Scroll(c).Height(float32(min(len(f.steps), txListRows))*txRowHeight + 2).
-		Children(func() {
-			ui.Column(c).Gap(1).Children(func() {
-				shown := 0
-				for i := len(f.steps) - 1; i >= 0; i-- {
-					step := f.steps[i]
-					row := ui.Row(c).Height(27).Padding(0, 7).Radius(6).
-						AlignItems(ui.Center).Gap(8)
-					if shown%2 == 1 {
-						row.Background(t.Text.Alpha(0.035))
-					}
-					tip := txRowTip(step)
-					row.Tooltip(tip)
-					id := step.Txn.ID
-					row.ContextMenu(func(m *ui.Menu) {
-						if m.Item("编辑").Chosen() {
-							a.wantTxEdit = txRef{code: f.Code, id: id}
-						}
-						if m.Item("删除").Danger().Chosen() {
-							a.wantTxDelete = txRef{code: f.Code, id: id}
-						}
-					})
-					row.Children(func() {
-						date := step.Txn.Date
-						if step.Txn.Kind == ledger.Open {
-							date = "期初"
-						}
-						ui.Text(c, date).FontSize(11.5).TextColor(t.TextMuted).
-							FontFeatures("tnum").NoWrap().Width(dateW)
-						a.txKindPill(c, t, step.Txn.Kind)
-						shares := "—"
-						if step.Txn.Kind != ledger.Dividend {
-							shares = trim(step.Txn.Shares, 4)
-						}
-						ui.Text(c, shares).FontSize(11.5).FontFeatures("tnum").
-							NoWrap().Grow(1).Basis(0).TextAlign(ui.End)
-						price := "—"
-						if step.Txn.Price > 0 {
-							price = fmt.Sprintf("%.4f", step.Txn.Price)
-						}
-						ui.Text(c, price).FontSize(11.5).TextColor(t.TextMuted).
-							FontFeatures("tnum").NoWrap().Width(priceW).TextAlign(ui.End)
-						amount, has := txAmount(step.Txn)
-						text := "—"
-						if has {
-							text = money(amount)
-						}
-						ui.Text(c, text).FontSize(11.5).TextColor(t.TextMuted).
-							FontFeatures("tnum").NoWrap().Width(amountW).TextAlign(ui.End)
-					})
-					if row.Clicked() {
-						a.wantTxEdit = txRef{code: f.Code, id: step.Txn.ID}
-					}
-					shown++
+	a.nestedScroll(ui.Scroll(c).Height(float32(min(len(f.steps), txListRows))*txRowHeight+2),
+		"tx", &a.txScroll).Children(func() {
+		ui.Column(c).Gap(1).Children(func() {
+			shown := 0
+			for i := len(f.steps) - 1; i >= 0; i-- {
+				step := f.steps[i]
+				row := ui.Row(c).Height(27).Padding(0, 7).Radius(6).
+					AlignItems(ui.Center).Gap(8)
+				if shown%2 == 1 {
+					row.Background(t.Text.Alpha(0.035))
 				}
-			})
+				tip := txRowTip(step)
+				row.Tooltip(tip)
+				id := step.Txn.ID
+				row.ContextMenu(func(m *ui.Menu) {
+					if m.Item("编辑").Chosen() {
+						a.wantTxEdit = txRef{code: f.Code, id: id}
+					}
+					if m.Item("删除").Danger().Chosen() {
+						a.wantTxDelete = txRef{code: f.Code, id: id}
+					}
+				})
+				row.Children(func() {
+					date := step.Txn.Date
+					if step.Txn.Kind == ledger.Open {
+						date = "期初"
+					}
+					ui.Text(c, date).FontSize(11.5).TextColor(t.TextMuted).
+						FontFeatures("tnum").NoWrap().Width(dateW)
+					a.txKindPill(c, t, step.Txn.Kind)
+					shares := "—"
+					if step.Txn.Kind != ledger.Dividend {
+						shares = trim(step.Txn.Shares, 4)
+					}
+					ui.Text(c, shares).FontSize(11.5).FontFeatures("tnum").
+						NoWrap().Grow(1).Basis(0).TextAlign(ui.End)
+					price := "—"
+					if step.Txn.Price > 0 {
+						price = fmt.Sprintf("%.4f", step.Txn.Price)
+					}
+					ui.Text(c, price).FontSize(11.5).TextColor(t.TextMuted).
+						FontFeatures("tnum").NoWrap().Width(priceW).TextAlign(ui.End)
+					amount, has := txAmount(step.Txn)
+					text := "—"
+					if has {
+						text = money(amount)
+					}
+					ui.Text(c, text).FontSize(11.5).TextColor(t.TextMuted).
+						FontFeatures("tnum").NoWrap().Width(amountW).TextAlign(ui.End)
+				})
+				if row.Clicked() {
+					a.wantTxEdit = txRef{code: f.Code, id: step.Txn.ID}
+				}
+				shown++
+			}
 		})
+	})
 }
 
 // txKindPill names a row's kind in its color: a buy rises and a sale falls,

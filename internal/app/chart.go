@@ -892,7 +892,7 @@ func (a *App) navTable(c *ui.Context, t *ui.Theme, navs []model.Nav) {
 	if height > 300 {
 		height = 300
 	}
-	ui.Scroll(c).Height(height).Children(func() {
+	a.nestedScroll(ui.Scroll(c).Height(height), "nav", &a.navScroll).Children(func() {
 		ui.Column(c).Gap(1).Children(func() {
 			for i := len(navs) - 1; i >= 0; i-- {
 				n := navs[i]

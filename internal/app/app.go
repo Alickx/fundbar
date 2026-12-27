@@ -351,6 +351,14 @@ type App struct {
 	// navView is what the chart card shows: the line, a list of each day's
 	// value, or the window's recovery from its deepest fall.
 	navView int
+	// pageScroll and navScroll track the detail page and the daily values
+	// list nested in it. navLock keeps one run of scrolling on whichever of
+	// the two it started over, so the page sliding under a still pointer
+	// does not hand the rest of the gesture to the list.
+	pageScroll ui.ScrollState
+	navScroll  ui.ScrollState
+	navLock    scrollLock
+	txScroll   ui.ScrollState
 	// managerOnly opens the chart at the day the current management team
 	// took over. It stays set across funds; a fund without a recent change
 	// simply keeps its period view.
